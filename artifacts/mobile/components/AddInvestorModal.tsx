@@ -2,10 +2,8 @@ import { Feather } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import React, { useEffect, useState } from "react";
 import {
-  KeyboardAvoidingView,
   Modal,
   Platform,
-  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -13,10 +11,12 @@ import {
   View,
 } from "react-native";
 import DateField from "@/components/DateField";
+import { KeyboardAwareScrollViewCompat } from "@/components/KeyboardAwareScrollViewCompat";
 import { useApp } from "@/context/AppContext";
 import { useColors } from "@/hooks/useColors";
 import type { Investor } from "@/types";
 import { isoToday } from "@/utils/date";
+import { amountInWords } from "@/utils/numberToWords";
 
 interface Props {
   visible: boolean;
@@ -97,7 +97,7 @@ export default function AddInvestorModal({ visible, projectId, editInvestor, onC
 
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+      <View style={{ flex: 1, backgroundColor: colors.background }}>
         <View style={[styles.header, { borderBottomColor: colors.border, backgroundColor: colors.card }]}>
           <TouchableOpacity onPress={onClose} style={styles.cancelBtn}>
             <Text style={[styles.cancel, { color: colors.mutedForeground }]}>Cancel</Text>
@@ -113,7 +113,11 @@ export default function AddInvestorModal({ visible, projectId, editInvestor, onC
             </Text>
           </TouchableOpacity>
         </View>
-        <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.form}>
+        <KeyboardAwareScrollViewCompat
+          style={{ backgroundColor: colors.background }}
+          contentContainerStyle={styles.form}
+          bottomOffset={24}
+        >
           <View style={styles.field}>
             <Text style={[styles.label, { color: colors.mutedForeground }]}>Investor Name</Text>
             <TextInput
@@ -134,6 +138,11 @@ export default function AddInvestorModal({ visible, projectId, editInvestor, onC
               placeholderTextColor={colors.mutedForeground}
               keyboardType="decimal-pad"
             />
+            {amountInWords(amount) ? (
+              <Text style={[styles.helper, { color: colors.mutedForeground }]} numberOfLines={2}>
+                {amountInWords(amount)}
+              </Text>
+            ) : null}
           </View>
           <DateField label="Date" value={date} onChange={setDate} />
           <View style={styles.field}>
@@ -157,8 +166,8 @@ export default function AddInvestorModal({ visible, projectId, editInvestor, onC
               {proofUri ? "Proof attached" : "Attach proof photo"}
             </Text>
           </TouchableOpacity>
-        </ScrollView>
-      </KeyboardAvoidingView>
+        </KeyboardAwareScrollViewCompat>
+      </View>
     </Modal>
   );
 }
@@ -177,7 +186,8 @@ const styles = StyleSheet.create({
   title: { fontSize: 17, fontFamily: "Inter_600SemiBold" },
   saveBtn: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20, minWidth: 70, alignItems: "center" },
   saveText: { fontSize: 15, fontFamily: "Inter_600SemiBold" },
-  form: { padding: 20, gap: 0 },
+  form: { padding: 20, paddingBottom: Platform.OS === "web" ? 60 : 140, gap: 0 },
+  helper: { fontSize: 12, fontFamily: "Inter_500Medium", marginTop: 6, fontStyle: "italic" },
   field: { marginBottom: 20 },
   label: { fontSize: 13, fontFamily: "Inter_500Medium", marginBottom: 8 },
   input: {

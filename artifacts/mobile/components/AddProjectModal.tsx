@@ -1,9 +1,7 @@
 import React, { useState } from "react";
 import {
-  KeyboardAvoidingView,
   Modal,
   Platform,
-  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -11,6 +9,7 @@ import {
   View,
 } from "react-native";
 import DateField from "@/components/DateField";
+import { KeyboardAwareScrollViewCompat } from "@/components/KeyboardAwareScrollViewCompat";
 import { useApp } from "@/context/AppContext";
 import { useColors } from "@/hooks/useColors";
 import { isoToday } from "@/utils/date";
@@ -58,10 +57,7 @@ export default function AddProjectModal({ visible, onClose, onCreated }: Props) 
 
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
-      <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-      >
+      <View style={{ flex: 1, backgroundColor: colors.background }}>
         <View style={[styles.header, { borderBottomColor: colors.border, backgroundColor: colors.card }]}>
           <TouchableOpacity onPress={() => { reset(); onClose(); }} style={styles.cancelBtn}>
             <Text style={[styles.cancel, { color: colors.mutedForeground }]}>Cancel</Text>
@@ -77,7 +73,11 @@ export default function AddProjectModal({ visible, onClose, onCreated }: Props) 
             </Text>
           </TouchableOpacity>
         </View>
-        <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.form}>
+        <KeyboardAwareScrollViewCompat
+          style={{ backgroundColor: colors.background }}
+          contentContainerStyle={styles.form}
+          bottomOffset={24}
+        >
           <Field label="Project Name" colors={colors}>
             <TextInput
               style={[styles.input, { color: colors.foreground, backgroundColor: colors.input, borderColor: colors.border }]}
@@ -107,8 +107,8 @@ export default function AddProjectModal({ visible, onClose, onCreated }: Props) 
             />
           </Field>
           <DateField label="Start Date" value={startDate} onChange={setStartDate} />
-        </ScrollView>
-      </KeyboardAvoidingView>
+        </KeyboardAwareScrollViewCompat>
+      </View>
     </Modal>
   );
 }
@@ -137,7 +137,7 @@ const styles = StyleSheet.create({
   title: { fontSize: 17, fontFamily: "Inter_600SemiBold" },
   saveBtn: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20, minWidth: 70, alignItems: "center" },
   saveText: { fontSize: 15, fontFamily: "Inter_600SemiBold" },
-  form: { padding: 20, gap: 0 },
+  form: { padding: 20, paddingBottom: Platform.OS === "web" ? 60 : 120, gap: 0 },
   field: { marginBottom: 20 },
   label: { fontSize: 13, fontFamily: "Inter_500Medium", marginBottom: 8 },
   input: {

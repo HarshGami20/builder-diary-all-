@@ -1,18 +1,18 @@
 import React, { useEffect, useState } from "react";
 import {
-  KeyboardAvoidingView,
   Modal,
   Platform,
-  ScrollView,
   StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
+import { KeyboardAwareScrollViewCompat } from "@/components/KeyboardAwareScrollViewCompat";
 import { useApp } from "@/context/AppContext";
 import { useColors } from "@/hooks/useColors";
 import type { Unit, UnitStatus } from "@/types";
+import { amountInWords, isValidPhone } from "@/utils/numberToWords";
 
 interface Props {
   visible: boolean;
@@ -54,8 +54,11 @@ export default function AddUnitModal({ visible, projectId, editUnit, onClose }: 
     }
   }, [visible, editUnit]);
 
+  const phoneOk = !customerNumber.trim() || isValidPhone(customerNumber);
+
   async function handleSave() {
     if (!title.trim()) return;
+    if (!phoneOk) return;
     setSaving(true);
     try {
       const payload = {
@@ -77,11 +80,11 @@ export default function AddUnitModal({ visible, projectId, editUnit, onClose }: 
     }
   }
 
-  const valid = title.trim().length > 0;
+  const valid = title.trim().length > 0 && phoneOk;
 
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+      <View style={{ flex: 1, backgroundColor: colors.background }}>
         <View style={[styles.header, { borderBottomColor: colors.border, backgroundColor: colors.card }]}>
           <TouchableOpacity onPress={onClose} style={styles.cancelBtn}>
             <Text style={[styles.cancel, { color: colors.mutedForeground }]}>Cancel</Text>
@@ -97,7 +100,11 @@ export default function AddUnitModal({ visible, projectId, editUnit, onClose }: 
             </Text>
           </TouchableOpacity>
         </View>
-        <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.form}>
+        <KeyboardAwareScrollViewCompat
+          style={{ backgroundColor: colors.background }}
+          contentContainerStyle={styles.form}
+          bottomOffset={24}
+        >
           <View style={styles.field}>
             <Text style={[styles.label, { color: colors.mutedForeground }]}>Unit Title</Text>
             <TextInput
@@ -118,6 +125,11 @@ export default function AddUnitModal({ visible, projectId, editUnit, onClose }: 
               placeholderTextColor={colors.mutedForeground}
               keyboardType="decimal-pad"
             />
+            {amountInWords(price) ? (
+              <Text style={[styles.helper, { color: colors.mutedForeground }]} numberOfLines={2}>
+                {amountInWords(price)}
+              </Text>
+            ) : null}
           </View>
           <View style={styles.field}>
             <Text style={[styles.label, { color: colors.mutedForeground }]}>Status</Text>
@@ -167,13 +179,25 @@ export default function AddUnitModal({ visible, projectId, editUnit, onClose }: 
           <View style={styles.field}>
             <Text style={[styles.label, { color: colors.mutedForeground }]}>Customer Number</Text>
             <TextInput
-              style={[styles.input, { color: colors.foreground, backgroundColor: colors.input, borderColor: colors.border }]}
+              style={[
+                styles.input,
+                {
+                  color: colors.foreground,
+                  backgroundColor: colors.input,
+                  borderColor: !phoneOk ? colors.destructive : colors.border,
+                },
+              ]}
               value={customerNumber}
               onChangeText={setCustomerNumber}
               placeholder="e.g. +91 98765 43210"
               placeholderTextColor={colors.mutedForeground}
               keyboardType="phone-pad"
             />
+            {!phoneOk ? (
+              <Text style={[styles.helper, { color: colors.destructive }]}>
+                Enter a valid phone number (at least 10 digits).
+              </Text>
+            ) : null}
           </View>
           <View style={styles.field}>
             <Text style={[styles.label, { color: colors.mutedForeground }]}>Reference (Ref)</Text>
@@ -185,8 +209,8 @@ export default function AddUnitModal({ visible, projectId, editUnit, onClose }: 
               placeholderTextColor={colors.mutedForeground}
             />
           </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
+        </KeyboardAwareScrollViewCompat>
+      </View>
     </Modal>
   );
 }
@@ -205,9 +229,10 @@ const styles = StyleSheet.create({
   title: { fontSize: 17, fontFamily: "Inter_600SemiBold" },
   saveBtn: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20, minWidth: 70, alignItems: "center" },
   saveText: { fontSize: 15, fontFamily: "Inter_600SemiBold" },
-  form: { padding: 20, gap: 0 },
+  form: { padding: 20, paddingBottom: Platform.OS === "web" ? 60 : 140, gap: 0 },
   field: { marginBottom: 20 },
   label: { fontSize: 13, fontFamily: "Inter_500Medium", marginBottom: 8 },
+  helper: { fontSize: 12, fontFamily: "Inter_500Medium", marginTop: 6, fontStyle: "italic" },
   input: {
     borderWidth: 1,
     borderRadius: 10,

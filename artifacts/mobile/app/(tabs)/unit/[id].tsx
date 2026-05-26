@@ -7,6 +7,7 @@ import {
   Alert,
   FlatList,
   Image,
+  Linking,
   Platform,
   StyleSheet,
   Text,
@@ -21,6 +22,7 @@ import { useApp } from "@/context/AppContext";
 import { useColors } from "@/hooks/useColors";
 import type { Payment } from "@/types";
 import { isoToDDMMYYYY } from "@/utils/date";
+import { telHref } from "@/utils/numberToWords";
 import { buildUnitPdfHtml } from "@/utils/pdf";
 
 function fmt(n: number) {
@@ -142,10 +144,23 @@ export default function UnitDetail() {
               </View>
             ) : null}
             {unit.customerNumber ? (
-              <View style={styles.customerRow}>
+              <TouchableOpacity
+                style={styles.customerRow}
+                onPress={() => {
+                  Linking.openURL(telHref(unit.customerNumber!)).catch(() => {
+                    Alert.alert("Unable to start call", "This device does not support phone calls.");
+                  });
+                }}
+                activeOpacity={0.7}
+              >
                 <Feather name="phone" size={12} color="rgba(255,255,255,0.85)" />
-                <Text style={styles.customerText} numberOfLines={1}>{unit.customerNumber}</Text>
-              </View>
+                <Text
+                  style={[styles.customerText, { textDecorationLine: "underline" }]}
+                  numberOfLines={1}
+                >
+                  {unit.customerNumber}
+                </Text>
+              </TouchableOpacity>
             ) : null}
             {unit.customerRef ? (
               <View style={styles.customerRow}>
