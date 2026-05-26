@@ -12,8 +12,10 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import PinPad from "@/components/PinPad";
+import { useApp } from "@/context/AppContext";
 import { useAuth } from "@/context/AuthContext";
 import { useColors } from "@/hooks/useColors";
+import { exportBackup, pickAndReadBackup } from "@/utils/backup";
 
 type PinStep = "idle" | "current" | "new" | "confirm";
 
@@ -22,9 +24,11 @@ export default function Settings() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { logout, verifyPin, resetPin } = useAuth();
+  const { exportData, importData } = useApp();
   const [pinStep, setPinStep] = useState<PinStep>("idle");
   const [newPinTemp, setNewPinTemp] = useState("");
   const [pinError, setPinError] = useState("");
+  const [busy, setBusy] = useState<"export" | "import" | null>(null);
 
   const topPad = Platform.OS === "web" ? Math.max(insets.top, 67) : insets.top;
 
@@ -64,6 +68,55 @@ export default function Settings() {
       { text: "Cancel", style: "cancel" },
       { text: "Lock", onPress: () => { logout(); router.replace("/pin-login"); } },
     ]);
+  }
+
+  async function handleExport() {
+    if (busy) return;
+    setBusy("export");
+    try {
+      const payload = await exportData();
+      await exportBackup(payload);
+      if (Platform.OS === "web") {
+        Alert.alert("Backup downloaded", "Check your browser downloads folder.");
+      }
+    } catch (e) {
+      Alert.alert("Export failed", e instanceof Error ? e.message : "Unknown error");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  function handleImport() {
+    if (busy) return;
+    Alert.alert(
+      "Import Backup",
+      "Choose how to apply the backup file.",
+      [
+        { text: "Cancel", style: "cancel" },
+        { text: "Merge (add only)", onPress: () => runImport("merge") },
+        { text: "Replace All", style: "destructive", onPress: () => runImport("replace") },
+      ]
+    );
+  }
+
+  async function runImport(mode: "replace" | "merge") {
+    setBusy("import");
+    try {
+      const payload = await pickAndReadBackup();
+      if (!payload) {
+        setBusy(null);
+        return;
+      }
+      await importData(payload, mode);
+      Alert.alert(
+        "Import complete",
+        `Loaded ${payload.projects.length} projects, ${payload.units.length} units, ${payload.payments.length} payments.`
+      );
+    } catch (e) {
+      Alert.alert("Import failed", e instanceof Error ? e.message : "Unknown error");
+    } finally {
+      setBusy(null);
+    }
   }
 
   if (pinStep !== "idle") {
@@ -121,6 +174,30 @@ export default function Settings() {
             onPress={handleLogout}
             colors={colors}
             danger
+          />
+        </View>
+
+        <Text style={[styles.sectionTitle, { color: colors.mutedForeground }]}>DATA</Text>
+        <View style={[styles.section, { backgroundColor: colors.card, borderColor: colors.border }]}>
+          <SettingRow
+            icon="download"
+            label={busy === "export" ? "Exporting..." : "Export Database"}
+            onPress={handleExport}
+            colors={colors}
+          />
+          <View style={[styles.divider, { backgroundColor: colors.border }]} />
+          <SettingRow
+            icon="upload"
+            label={busy === "import" ? "Importing..." : "Import Database"}
+            onPress={handleImport}
+            colors={colors}
+          />
+          <View style={[styles.divider, { backgroundColor: colors.border }]} />
+          <SettingRow
+            icon="clock"
+            label="Activity Log"
+            onPress={() => router.push("/activity-log")}
+            colors={colors}
           />
         </View>
 

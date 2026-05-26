@@ -7,11 +7,14 @@ export interface Project {
   createdAt: string;
 }
 
+export type UnitStatus = "sold" | "unsold";
+
 export interface Unit {
   id: string;
   projectId: string;
   title: string;
   price: number;
+  status?: UnitStatus;
 }
 
 export interface Payment {
@@ -41,4 +44,21 @@ export interface Investor {
   date: string;
   note?: string;
   proofUri?: string;
+}
+
+export type ActivityAction = "create" | "update" | "delete";
+export type ActivityEntity =
+  | "project"
+  | "unit"
+  | "payment"
+  | "expense"
+  | "investor"
+  | "settings";
+
+export interface ActivityLog {
+  id: string;
+  timestamp: string;
+  action: ActivityAction;
+  entity: ActivityEntity;
+  description: string;
 }

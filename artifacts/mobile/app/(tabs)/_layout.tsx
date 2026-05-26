@@ -19,6 +19,7 @@ export default function AppLayout() {
       <Stack.Screen name="project/[id]" options={{ headerShown: false }} />
       <Stack.Screen name="unit/[id]" options={{ headerShown: false }} />
       <Stack.Screen name="settings" options={{ headerShown: false }} />
+      <Stack.Screen name="activity-log" options={{ headerShown: false }} />
     </Stack>
   );
 }

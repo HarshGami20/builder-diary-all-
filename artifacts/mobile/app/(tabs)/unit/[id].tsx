@@ -16,6 +16,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import AddPaymentModal from "@/components/AddPaymentModal";
 import EmptyState from "@/components/EmptyState";
+import PinConfirmModal from "@/components/PinConfirmModal";
 import { useApp } from "@/context/AppContext";
 import { useColors } from "@/hooks/useColors";
 import type { Payment } from "@/types";
@@ -23,6 +24,12 @@ import { buildUnitPdfHtml } from "@/utils/pdf";
 
 function fmt(n: number) {
   return `₹${n.toLocaleString("en-IN")}`;
+}
+
+function shrinkSize(value: string, base: number, threshold: number = 10): number {
+  if (value.length <= threshold) return base;
+  const over = value.length - threshold;
+  return Math.max(11, base - over * 1.1);
 }
 
 export default function UnitDetail() {
@@ -43,6 +50,7 @@ export default function UnitDetail() {
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [editPayment, setEditPayment] = useState<Payment | undefined>();
   const [exporting, setExporting] = useState(false);
+  const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
 
   if (!unit) {
     return (
@@ -57,7 +65,7 @@ export default function UnitDetail() {
   const received = getUnitReceived(unit.id);
   const due = getUnitDue(unit.id);
   const progress = unit.price > 0 ? Math.min(received / unit.price, 1) : 0;
-  const isSold = due === 0 && unit.price > 0 && received >= unit.price;
+  const isSold = unit.status === "sold";
 
   async function handleExportPdf() {
     if (!unit || !project) return;
@@ -82,11 +90,11 @@ export default function UnitDetail() {
     }
   }
 
-  function confirmDeletePayment(paymentId: string) {
-    Alert.alert("Delete Payment", "Remove this payment record?", [
-      { text: "Cancel", style: "cancel" },
-      { text: "Delete", style: "destructive", onPress: () => deletePayment(paymentId) },
-    ]);
+  async function handleConfirmedDelete() {
+    if (!pendingDeleteId) return;
+    const idToDelete = pendingDeleteId;
+    setPendingDeleteId(null);
+    await deletePayment(idToDelete);
   }
 
   function openEditPayment(payment: Payment) {
@@ -100,6 +108,9 @@ export default function UnitDetail() {
   }
 
   const topPad = Platform.OS === "web" ? Math.max(insets.top, 67) : insets.top;
+  const priceStr = fmt(unit.price);
+  const receivedStr = fmt(received);
+  const dueStr = fmt(due);
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
@@ -139,11 +150,11 @@ export default function UnitDetail() {
 
         {/* Stats */}
         <View style={styles.statsRow}>
-          <StatItem label="Price" value={fmt(unit.price)} color="#fff" />
+          <StatItem label="Price" value={priceStr} color="#fff" />
           <View style={styles.statDivider} />
-          <StatItem label="Received" value={fmt(received)} color="#4ade80" />
+          <StatItem label="Received" value={receivedStr} color="#4ade80" />
           <View style={styles.statDivider} />
-          <StatItem label="Due" value={fmt(due)} color={due > 0 ? "#fca5a5" : "#4ade80"} />
+          <StatItem label="Due" value={dueStr} color={due > 0 ? "#fca5a5" : "#4ade80"} />
         </View>
       </View>
 
@@ -191,7 +202,7 @@ export default function UnitDetail() {
                 <Feather name="edit-2" size={15} color={colors.mutedForeground} />
               </TouchableOpacity>
               <TouchableOpacity
-                onPress={() => confirmDeletePayment(item.id)}
+                onPress={() => setPendingDeleteId(item.id)}
                 hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                 style={styles.payAction}
               >
@@ -213,15 +224,31 @@ export default function UnitDetail() {
         editPayment={editPayment}
         onClose={() => { setShowPaymentModal(false); setEditPayment(undefined); }}
       />
+
+      <PinConfirmModal
+        visible={!!pendingDeleteId}
+        title="Delete Payment"
+        message="This payment record will be permanently removed. PIN verification is required."
+        onConfirm={handleConfirmedDelete}
+        onCancel={() => setPendingDeleteId(null)}
+      />
     </View>
   );
 }
 
 function StatItem({ label, value, color }: { label: string; value: string; color: string }) {
+  const size = shrinkSize(value, 18, 9);
   return (
-    <View style={{ flex: 1, alignItems: "center" }}>
+    <View style={{ flex: 1, alignItems: "center", paddingHorizontal: 4 }}>
       <Text style={{ fontSize: 12, color: "rgba(255,255,255,0.7)", fontFamily: "Inter_400Regular" }}>{label}</Text>
-      <Text style={{ fontSize: 18, fontFamily: "Inter_700Bold", color, marginTop: 2 }}>{value}</Text>
+      <Text
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.7}
+        style={{ fontSize: size, fontFamily: "Inter_700Bold", color, marginTop: 2 }}
+      >
+        {value}
+      </Text>
     </View>
   );
 }

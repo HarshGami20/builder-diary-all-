@@ -6,7 +6,16 @@ import React, {
   useEffect,
   useState,
 } from "react";
-import type { Expense, Investor, Payment, Project, Unit } from "@/types";
+import type {
+  ActivityAction,
+  ActivityEntity,
+  ActivityLog,
+  Expense,
+  Investor,
+  Payment,
+  Project,
+  Unit,
+} from "@/types";
 
 const KEYS = {
   PROJECTS: "re_projects",
@@ -14,7 +23,10 @@ const KEYS = {
   PAYMENTS: "re_payments",
   EXPENSES: "re_expenses",
   INVESTORS: "re_investors",
+  ACTIVITY: "re_activity",
 };
+
+const MAX_LOG_ENTRIES = 500;
 
 function genId(): string {
   return Date.now().toString(36) + Math.random().toString(36).substr(2, 9);
@@ -33,12 +45,24 @@ async function persist(key: string, value: unknown) {
   await AsyncStorage.setItem(key, JSON.stringify(value));
 }
 
+export interface ExportPayload {
+  version: 1;
+  exportedAt: string;
+  projects: Project[];
+  units: Unit[];
+  payments: Payment[];
+  expenses: Expense[];
+  investors: Investor[];
+  activity: ActivityLog[];
+}
+
 interface AppContextType {
   projects: Project[];
   units: Unit[];
   payments: Payment[];
   expenses: Expense[];
   investors: Investor[];
+  activity: ActivityLog[];
   loading: boolean;
   addProject: (data: Omit<Project, "id" | "createdAt">) => Promise<Project>;
   deleteProject: (id: string) => Promise<void>;
@@ -62,7 +86,13 @@ interface AppContextType {
   getUnitDue: (unitId: string) => number;
   getProjectReceived: (projectId: string) => number;
   getProjectDue: (projectId: string) => number;
+  getProjectExpenseTotal: (projectId: string) => number;
+  getProjectInvestmentTotal: (projectId: string) => number;
   getSoldCount: (projectId: string) => number;
+  exportData: () => Promise<ExportPayload>;
+  importData: (payload: ExportPayload, mode: "replace" | "merge") => Promise<void>;
+  clearActivity: () => Promise<void>;
+  logActivity: (action: ActivityAction, entity: ActivityEntity, description: string) => Promise<void>;
 }
 
 const AppContext = createContext<AppContextType | null>(null);
@@ -73,6 +103,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [payments, setPayments] = useState<Payment[]>([]);
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [investors, setInvestors] = useState<Investor[]>([]);
+  const [activity, setActivity] = useState<ActivityLog[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -82,25 +113,49 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       load<Payment[]>(KEYS.PAYMENTS, []),
       load<Expense[]>(KEYS.EXPENSES, []),
       load<Investor[]>(KEYS.INVESTORS, []),
-    ]).then(([p, u, pay, exp, inv]) => {
+      load<ActivityLog[]>(KEYS.ACTIVITY, []),
+    ]).then(([p, u, pay, exp, inv, act]) => {
       setProjects(p);
       setUnits(u);
       setPayments(pay);
       setExpenses(exp);
       setInvestors(inv);
+      setActivity(act);
       setLoading(false);
     });
   }, []);
+
+  const logActivity = useCallback(
+    async (action: ActivityAction, entity: ActivityEntity, description: string) => {
+      const entry: ActivityLog = {
+        id: genId(),
+        timestamp: new Date().toISOString(),
+        action,
+        entity,
+        description,
+      };
+      let nextRef: ActivityLog[] = [];
+      setActivity((prev) => {
+        const next = [entry, ...prev].slice(0, MAX_LOG_ENTRIES);
+        nextRef = next;
+        return next;
+      });
+      await persist(KEYS.ACTIVITY, nextRef).catch(() => {});
+    },
+    []
+  );
 
   async function addProject(data: Omit<Project, "id" | "createdAt">): Promise<Project> {
     const item: Project = { ...data, id: genId(), createdAt: new Date().toISOString() };
     const next = [...projects, item];
     setProjects(next);
     await persist(KEYS.PROJECTS, next);
+    await logActivity("create", "project", `Created project "${item.name}"`);
     return item;
   }
 
   async function deleteProject(id: string) {
+    const target = projects.find((p) => p.id === id);
     const deadUnitIds = units.filter((u) => u.projectId === id).map((u) => u.id);
     const nextUnits = units.filter((u) => u.projectId !== id);
     const nextPayments = payments.filter((p) => !deadUnitIds.includes(p.unitId));
@@ -119,28 +174,34 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       persist(KEYS.EXPENSES, nextExpenses),
       persist(KEYS.INVESTORS, nextInvestors),
     ]);
+    await logActivity("delete", "project", `Deleted project "${target?.name ?? id}"`);
   }
 
   async function addUnit(data: Omit<Unit, "id">): Promise<Unit> {
-    const item: Unit = { ...data, id: genId() };
+    const item: Unit = { status: "unsold", ...data, id: genId() };
     const next = [...units, item];
     setUnits(next);
     await persist(KEYS.UNITS, next);
+    await logActivity("create", "unit", `Added unit "${item.title}"`);
     return item;
   }
 
   async function updateUnit(id: string, data: Partial<Omit<Unit, "id" | "projectId">>) {
+    const target = units.find((u) => u.id === id);
     const next = units.map((u) => (u.id === id ? { ...u, ...data } : u));
     setUnits(next);
     await persist(KEYS.UNITS, next);
+    await logActivity("update", "unit", `Updated unit "${target?.title ?? id}"`);
   }
 
   async function deleteUnit(id: string) {
+    const target = units.find((u) => u.id === id);
     const nextUnits = units.filter((u) => u.id !== id);
     const nextPayments = payments.filter((p) => p.unitId !== id);
     setUnits(nextUnits);
     setPayments(nextPayments);
     await Promise.all([persist(KEYS.UNITS, nextUnits), persist(KEYS.PAYMENTS, nextPayments)]);
+    await logActivity("delete", "unit", `Deleted unit "${target?.title ?? id}"`);
   }
 
   async function addPayment(data: Omit<Payment, "id">): Promise<Payment> {
@@ -148,6 +209,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const next = [...payments, item];
     setPayments(next);
     await persist(KEYS.PAYMENTS, next);
+    const unit = units.find((u) => u.id === item.unitId);
+    await logActivity("create", "payment", `Payment ₹${item.amount.toLocaleString("en-IN")} to ${unit?.title ?? "unit"}`);
     return item;
   }
 
@@ -155,12 +218,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const next = payments.map((p) => (p.id === id ? { ...p, ...data } : p));
     setPayments(next);
     await persist(KEYS.PAYMENTS, next);
+    await logActivity("update", "payment", `Updated payment record`);
   }
 
   async function deletePayment(id: string) {
+    const target = payments.find((p) => p.id === id);
     const next = payments.filter((p) => p.id !== id);
     setPayments(next);
     await persist(KEYS.PAYMENTS, next);
+    if (target) {
+      await logActivity("delete", "payment", `Deleted payment ₹${target.amount.toLocaleString("en-IN")}`);
+    }
   }
 
   async function addExpense(data: Omit<Expense, "id">): Promise<Expense> {
@@ -168,19 +236,24 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const next = [...expenses, item];
     setExpenses(next);
     await persist(KEYS.EXPENSES, next);
+    await logActivity("create", "expense", `Expense "${item.title}" ₹${item.amount.toLocaleString("en-IN")}`);
     return item;
   }
 
   async function updateExpense(id: string, data: Partial<Omit<Expense, "id" | "projectId">>) {
+    const target = expenses.find((e) => e.id === id);
     const next = expenses.map((e) => (e.id === id ? { ...e, ...data } : e));
     setExpenses(next);
     await persist(KEYS.EXPENSES, next);
+    await logActivity("update", "expense", `Updated expense "${target?.title ?? id}"`);
   }
 
   async function deleteExpense(id: string) {
+    const target = expenses.find((e) => e.id === id);
     const next = expenses.filter((e) => e.id !== id);
     setExpenses(next);
     await persist(KEYS.EXPENSES, next);
+    await logActivity("delete", "expense", `Deleted expense "${target?.title ?? id}"`);
   }
 
   async function addInvestor(data: Omit<Investor, "id">): Promise<Investor> {
@@ -188,19 +261,24 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const next = [...investors, item];
     setInvestors(next);
     await persist(KEYS.INVESTORS, next);
+    await logActivity("create", "investor", `Investor "${item.name}" ₹${item.amount.toLocaleString("en-IN")}`);
     return item;
   }
 
   async function updateInvestor(id: string, data: Partial<Omit<Investor, "id" | "projectId">>) {
+    const target = investors.find((i) => i.id === id);
     const next = investors.map((i) => (i.id === id ? { ...i, ...data } : i));
     setInvestors(next);
     await persist(KEYS.INVESTORS, next);
+    await logActivity("update", "investor", `Updated investor "${target?.name ?? id}"`);
   }
 
   async function deleteInvestor(id: string) {
+    const target = investors.find((i) => i.id === id);
     const next = investors.filter((i) => i.id !== id);
     setInvestors(next);
     await persist(KEYS.INVESTORS, next);
+    await logActivity("delete", "investor", `Deleted investor "${target?.name ?? id}"`);
   }
 
   const getProjectUnits = useCallback(
@@ -256,13 +334,87 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [units, getUnitDue]
   );
 
+  const getProjectExpenseTotal = useCallback(
+    (projectId: string) =>
+      expenses.filter((e) => e.projectId === projectId).reduce((s, e) => s + e.amount, 0),
+    [expenses]
+  );
+
+  const getProjectInvestmentTotal = useCallback(
+    (projectId: string) =>
+      investors.filter((i) => i.projectId === projectId).reduce((s, i) => s + i.amount, 0),
+    [investors]
+  );
+
   const getSoldCount = useCallback(
     (projectId: string) =>
-      units
-        .filter((u) => u.projectId === projectId)
-        .filter((u) => u.price > 0 && getUnitDue(u.id) === 0).length,
-    [units, getUnitDue]
+      units.filter((u) => u.projectId === projectId && u.status === "sold").length,
+    [units]
   );
+
+  const exportData = useCallback(async (): Promise<ExportPayload> => {
+    const payload: ExportPayload = {
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      projects,
+      units,
+      payments,
+      expenses,
+      investors,
+      activity,
+    };
+    await logActivity("create", "settings", "Exported database");
+    return payload;
+  }, [projects, units, payments, expenses, investors, activity, logActivity]);
+
+  const importData = useCallback(
+    async (payload: ExportPayload, mode: "replace" | "merge") => {
+      if (!payload || payload.version !== 1) {
+        throw new Error("Invalid backup file");
+      }
+      const safe = {
+        projects: Array.isArray(payload.projects) ? payload.projects : [],
+        units: Array.isArray(payload.units) ? payload.units : [],
+        payments: Array.isArray(payload.payments) ? payload.payments : [],
+        expenses: Array.isArray(payload.expenses) ? payload.expenses : [],
+        investors: Array.isArray(payload.investors) ? payload.investors : [],
+      };
+      const mergeById = <T extends { id: string }>(current: T[], incoming: T[]): T[] => {
+        const map = new Map<string, T>();
+        current.forEach((i) => map.set(i.id, i));
+        incoming.forEach((i) => map.set(i.id, i));
+        return Array.from(map.values());
+      };
+      const nextProjects = mode === "replace" ? safe.projects : mergeById(projects, safe.projects);
+      const nextUnits = mode === "replace" ? safe.units : mergeById(units, safe.units);
+      const nextPayments = mode === "replace" ? safe.payments : mergeById(payments, safe.payments);
+      const nextExpenses = mode === "replace" ? safe.expenses : mergeById(expenses, safe.expenses);
+      const nextInvestors = mode === "replace" ? safe.investors : mergeById(investors, safe.investors);
+      setProjects(nextProjects);
+      setUnits(nextUnits);
+      setPayments(nextPayments);
+      setExpenses(nextExpenses);
+      setInvestors(nextInvestors);
+      await Promise.all([
+        persist(KEYS.PROJECTS, nextProjects),
+        persist(KEYS.UNITS, nextUnits),
+        persist(KEYS.PAYMENTS, nextPayments),
+        persist(KEYS.EXPENSES, nextExpenses),
+        persist(KEYS.INVESTORS, nextInvestors),
+      ]);
+      await logActivity(
+        "update",
+        "settings",
+        `Imported database (${mode}): ${safe.projects.length} projects, ${safe.units.length} units`
+      );
+    },
+    [projects, units, payments, expenses, investors, logActivity]
+  );
+
+  const clearActivity = useCallback(async () => {
+    setActivity([]);
+    await persist(KEYS.ACTIVITY, []);
+  }, []);
 
   return (
     <AppContext.Provider
@@ -272,6 +424,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         payments,
         expenses,
         investors,
+        activity,
         loading,
         addProject,
         deleteProject,
@@ -295,7 +448,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         getUnitDue,
         getProjectReceived,
         getProjectDue,
+        getProjectExpenseTotal,
+        getProjectInvestmentTotal,
         getSoldCount,
+        exportData,
+        importData,
+        clearActivity,
+        logActivity,
       }}
     >
       {children}

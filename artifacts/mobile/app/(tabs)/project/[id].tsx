@@ -18,6 +18,7 @@ import AddExpenseModal from "@/components/AddExpenseModal";
 import AddInvestorModal from "@/components/AddInvestorModal";
 import AddUnitModal from "@/components/AddUnitModal";
 import EmptyState from "@/components/EmptyState";
+import PinConfirmModal from "@/components/PinConfirmModal";
 import { useApp } from "@/context/AppContext";
 import { useColors } from "@/hooks/useColors";
 import type { Expense, Investor, Unit } from "@/types";
@@ -27,6 +28,12 @@ type Tab = "units" | "expenses" | "investors";
 
 function fmt(n: number) {
   return `₹${n.toLocaleString("en-IN")}`;
+}
+
+function shrinkSize(value: string, base: number, threshold: number = 10): number {
+  if (value.length <= threshold) return base;
+  const over = value.length - threshold;
+  return Math.max(13, base - over * 1.1);
 }
 
 export default function ProjectDetail() {
@@ -41,6 +48,8 @@ export default function ProjectDetail() {
     getProjectInvestors,
     getProjectReceived,
     getProjectDue,
+    getProjectExpenseTotal,
+    getProjectInvestmentTotal,
     getSoldCount,
     deleteUnit,
     deleteExpense,
@@ -58,6 +67,7 @@ export default function ProjectDetail() {
   const [editExpense, setEditExpense] = useState<Expense | undefined>();
   const [editInvestor, setEditInvestor] = useState<Investor | undefined>();
   const [exporting, setExporting] = useState(false);
+  const [pendingDeleteUnit, setPendingDeleteUnit] = useState<Unit | null>(null);
 
   if (!project) {
     return (
@@ -72,6 +82,8 @@ export default function ProjectDetail() {
   const investors = getProjectInvestors(project.id);
   const received = getProjectReceived(project.id);
   const due = getProjectDue(project.id);
+  const expenseTotal = getProjectExpenseTotal(project.id);
+  const investmentTotal = getProjectInvestmentTotal(project.id);
   const sold = getSoldCount(project.id);
 
   function confirmDelete(type: string, onConfirm: () => void) {
@@ -94,6 +106,13 @@ export default function ProjectDetail() {
         },
       },
     ]);
+  }
+
+  async function handleConfirmedDeleteUnit() {
+    if (!pendingDeleteUnit) return;
+    const idToDelete = pendingDeleteUnit.id;
+    setPendingDeleteUnit(null);
+    await deleteUnit(idToDelete);
   }
 
   async function handleExportPdf() {
@@ -161,8 +180,10 @@ export default function ProjectDetail() {
         {/* Summary Cards */}
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.summaryScroll}>
           <View style={styles.summaryRow}>
-            <SummaryCard label="Total Received" value={fmt(received)} color="#4ade80" />
+            <SummaryCard label="Received" value={fmt(received)} color="#4ade80" />
             <SummaryCard label="Balance Due" value={fmt(due)} color="#fca5a5" />
+            <SummaryCard label="Total Expense" value={fmt(expenseTotal)} color="#fdba74" />
+            <SummaryCard label="Investment" value={fmt(investmentTotal)} color="#93c5fd" />
             <SummaryCard
               label={`${sold}/${project.numUnits} Sold`}
               value={`${project.numUnits} Units`}
@@ -198,10 +219,11 @@ export default function ProjectDetail() {
             <UnitRow
               title={item.title}
               price={item.price}
+              status={item.status ?? "unsold"}
               colors={colors}
               onPress={() => router.push({ pathname: "/unit/[id]", params: { id: item.id, projectId: project.id } })}
               onEdit={() => { setEditUnit(item); setShowAddUnit(true); }}
-              onDelete={() => confirmDelete("Unit", () => deleteUnit(item.id))}
+              onDelete={() => setPendingDeleteUnit(item)}
             />
           )}
           ListEmptyComponent={<View style={{ marginTop: 48 }}><EmptyState icon="grid" title="No units yet" subtitle="Add units to track payments" /></View>}
@@ -301,15 +323,31 @@ export default function ProjectDetail() {
         editInvestor={editInvestor}
         onClose={() => { setShowAddInvestor(false); setEditInvestor(undefined); }}
       />
+
+      <PinConfirmModal
+        visible={!!pendingDeleteUnit}
+        title="Delete Unit"
+        message={`This will permanently remove unit "${pendingDeleteUnit?.title}" and all of its payment history. PIN verification is required.`}
+        onConfirm={handleConfirmedDeleteUnit}
+        onCancel={() => setPendingDeleteUnit(null)}
+      />
     </View>
   );
 }
 
 function SummaryCard({ label, value, color }: { label: string; value: string; color: string }) {
+  const size = shrinkSize(value, 20, 10);
   return (
     <View style={[summaryStyles.card, { borderColor: "rgba(255,255,255,0.2)" }]}>
       <Text style={[summaryStyles.label, { color: "rgba(255,255,255,0.7)" }]}>{label}</Text>
-      <Text style={[summaryStyles.value, { color }]}>{value}</Text>
+      <Text
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.65}
+        style={[summaryStyles.value, { color, fontSize: size }]}
+      >
+        {value}
+      </Text>
     </View>
   );
 }
@@ -318,18 +356,19 @@ const summaryStyles = StyleSheet.create({
   card: {
     borderWidth: 1,
     borderRadius: 12,
-    paddingHorizontal: 16,
+    paddingHorizontal: 14,
     paddingVertical: 12,
-    minWidth: 140,
+    minWidth: 150,
     backgroundColor: "rgba(255,255,255,0.1)",
   },
   label: { fontSize: 12, fontFamily: "Inter_400Regular" },
-  value: { fontSize: 20, fontFamily: "Inter_700Bold", marginTop: 2 },
+  value: { fontFamily: "Inter_700Bold", marginTop: 2 },
 });
 
 function UnitRow({
   title,
   price,
+  status,
   colors,
   onPress,
   onEdit,
@@ -337,11 +376,13 @@ function UnitRow({
 }: {
   title: string;
   price: number;
+  status: "sold" | "unsold";
   colors: ReturnType<typeof import("@/hooks/useColors").useColors>;
   onPress: () => void;
   onEdit: () => void;
   onDelete: () => void;
 }) {
+  const isSold = status === "sold";
   return (
     <TouchableOpacity
       onPress={onPress}
@@ -352,7 +393,14 @@ function UnitRow({
         <Feather name="home" size={18} color={colors.primary} />
       </View>
       <View style={rowStyles.info}>
-        <Text style={[rowStyles.title, { color: colors.foreground }]}>{title}</Text>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+          <Text style={[rowStyles.title, { color: colors.foreground }]}>{title}</Text>
+          <View style={[rowStyles.statusPill, { backgroundColor: isSold ? "#DCFCE7" : colors.muted }]}>
+            <Text style={[rowStyles.statusText, { color: isSold ? "#15803D" : colors.mutedForeground }]}>
+              {isSold ? "SOLD" : "UNSOLD"}
+            </Text>
+          </View>
+        </View>
         <Text style={[rowStyles.sub, { color: colors.mutedForeground }]}>Price: ₹{price.toLocaleString("en-IN")}</Text>
       </View>
       <TouchableOpacity onPress={onEdit} style={rowStyles.actionBtn} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
@@ -470,6 +518,8 @@ const rowStyles = StyleSheet.create({
   sub: { fontSize: 12, fontFamily: "Inter_400Regular", marginTop: 2 },
   amount: { fontSize: 15, fontFamily: "Inter_600SemiBold" },
   actionBtn: { padding: 4 },
+  statusPill: { paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6 },
+  statusText: { fontSize: 9, fontFamily: "Inter_700Bold", letterSpacing: 0.5 },
 });
 
 const styles = StyleSheet.create({

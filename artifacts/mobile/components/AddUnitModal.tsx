@@ -12,7 +12,7 @@ import {
 } from "react-native";
 import { useApp } from "@/context/AppContext";
 import { useColors } from "@/hooks/useColors";
-import type { Unit } from "@/types";
+import type { Unit, UnitStatus } from "@/types";
 
 interface Props {
   visible: boolean;
@@ -26,6 +26,7 @@ export default function AddUnitModal({ visible, projectId, editUnit, onClose }: 
   const { addUnit, updateUnit } = useApp();
   const [title, setTitle] = useState("");
   const [price, setPrice] = useState("");
+  const [status, setStatus] = useState<UnitStatus>("unsold");
   const [saving, setSaving] = useState(false);
 
   const isEditing = !!editUnit;
@@ -35,9 +36,11 @@ export default function AddUnitModal({ visible, projectId, editUnit, onClose }: 
       if (editUnit) {
         setTitle(editUnit.title);
         setPrice(editUnit.price > 0 ? String(editUnit.price) : "");
+        setStatus(editUnit.status ?? "unsold");
       } else {
         setTitle("");
         setPrice("");
+        setStatus("unsold");
       }
     }
   }, [visible, editUnit]);
@@ -47,9 +50,9 @@ export default function AddUnitModal({ visible, projectId, editUnit, onClose }: 
     setSaving(true);
     try {
       if (isEditing && editUnit) {
-        await updateUnit(editUnit.id, { title: title.trim(), price: parseFloat(price) || 0 });
+        await updateUnit(editUnit.id, { title: title.trim(), price: parseFloat(price) || 0, status });
       } else {
-        await addUnit({ projectId, title: title.trim(), price: parseFloat(price) || 0 });
+        await addUnit({ projectId, title: title.trim(), price: parseFloat(price) || 0, status });
       }
       onClose();
     } finally {
@@ -99,6 +102,35 @@ export default function AddUnitModal({ visible, projectId, editUnit, onClose }: 
               keyboardType="decimal-pad"
             />
           </View>
+          <View style={styles.field}>
+            <Text style={[styles.label, { color: colors.mutedForeground }]}>Status</Text>
+            <View style={[styles.segmented, { backgroundColor: colors.input, borderColor: colors.border }]}>
+              {(["unsold", "sold"] as UnitStatus[]).map((s) => {
+                const active = status === s;
+                return (
+                  <TouchableOpacity
+                    key={s}
+                    onPress={() => setStatus(s)}
+                    style={[
+                      styles.segment,
+                      active && {
+                        backgroundColor: s === "sold" ? colors.success : colors.primary,
+                      },
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.segmentText,
+                        { color: active ? "#fff" : colors.mutedForeground },
+                      ]}
+                    >
+                      {s === "sold" ? "Sold" : "Unsold"}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </View>
         </ScrollView>
       </KeyboardAvoidingView>
     </Modal>
@@ -130,4 +162,18 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontFamily: "Inter_400Regular",
   },
+  segmented: {
+    flexDirection: "row",
+    borderRadius: 10,
+    borderWidth: 1,
+    padding: 4,
+    gap: 4,
+  },
+  segment: {
+    flex: 1,
+    paddingVertical: 10,
+    borderRadius: 7,
+    alignItems: "center",
+  },
+  segmentText: { fontSize: 14, fontFamily: "Inter_600SemiBold" },
 });
