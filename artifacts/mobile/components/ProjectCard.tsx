@@ -17,7 +17,6 @@ function fmt(n: number) {
 export default function ProjectCard({ project, onPress }: ProjectCardProps) {
   const colors = useColors();
   const { getProjectUnits, getSoldCount, getProjectReceived } = useApp();
-  const units = getProjectUnits(project.id);
   const sold = getSoldCount(project.id);
   const received = getProjectReceived(project.id);
 
@@ -44,12 +43,12 @@ export default function ProjectCard({ project, onPress }: ProjectCardProps) {
         <View style={styles.statsRow}>
           <View style={[styles.badge, { backgroundColor: colors.secondary }]}>
             <Text style={[styles.badgeText, { color: colors.primary }]}>
-              {sold} / {units.length} Sold
+              {sold} / {project.numUnits} Sold
             </Text>
           </View>
           <View style={[styles.badge, { backgroundColor: colors.muted }]}>
             <Text style={[styles.badgeText, { color: colors.mutedForeground }]}>
-              {units.length} Units
+              {project.numUnits} Units
             </Text>
           </View>
           {received > 0 ? (

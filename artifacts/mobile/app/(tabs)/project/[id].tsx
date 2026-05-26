@@ -82,6 +82,7 @@ export default function ProjectDetail() {
   }
 
   function handleDeleteProject() {
+    if (!project) return;
     Alert.alert("Delete Project", `Delete "${project.name}" and all its data?`, [
       { text: "Cancel", style: "cancel" },
       {
@@ -96,6 +97,7 @@ export default function ProjectDetail() {
   }
 
   async function handleExportPdf() {
+    if (!project) return;
     setExporting(true);
     try {
       const projectPayments = payments.filter((p) =>

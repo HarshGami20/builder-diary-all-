@@ -60,7 +60,7 @@ export default function UnitDetail() {
   const isSold = due === 0 && unit.price > 0 && received >= unit.price;
 
   async function handleExportPdf() {
-    if (!project) return;
+    if (!unit || !project) return;
     setExporting(true);
     try {
       const html = buildUnitPdfHtml(project, unit, payments, received, due);
@@ -68,7 +68,7 @@ export default function UnitDetail() {
       if (Platform.OS !== "web") {
         const canShare = await Sharing.isAvailableAsync();
         if (canShare) {
-          await Sharing.shareAsync(uri, { mimeType: "application/pdf", dialogTitle: `${unit.title} Report` });
+          await Sharing.shareAsync(uri, { mimeType: "application/pdf", dialogTitle: `${unit!.title} Report` });
         } else {
           Alert.alert("PDF saved", `Saved to: ${uri}`);
         }
