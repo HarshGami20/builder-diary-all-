@@ -108,7 +108,7 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   headerRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  appName: { fontSize: 26, fontFamily: "Inter_700Bold" },
+  appName: { fontSize: 20, fontFamily: "Inter_700Bold" },
   subtitle: { fontSize: 13, fontFamily: "Inter_400Regular", marginTop: 2 },
   headerActions: { flexDirection: "row", gap: 10, alignItems: "center" },
   iconBtn: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
