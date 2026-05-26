@@ -2,14 +2,16 @@ import { Feather } from "@expo/vector-icons";
 import * as Print from "expo-print";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import * as Sharing from "expo-sharing";
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import {
   Alert,
   FlatList,
+  Image,
   Platform,
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
@@ -17,6 +19,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import AddExpenseModal from "@/components/AddExpenseModal";
 import AddInvestorModal from "@/components/AddInvestorModal";
 import AddUnitModal from "@/components/AddUnitModal";
+import AttachmentViewer from "@/components/AttachmentViewer";
 import EmptyState from "@/components/EmptyState";
 import PinConfirmModal from "@/components/PinConfirmModal";
 import TypeDeleteConfirmModal from "@/components/TypeDeleteConfirmModal";
@@ -27,6 +30,7 @@ import { isoToDDMMYYYY } from "@/utils/date";
 import { buildProjectPdfHtml } from "@/utils/pdf";
 
 type Tab = "units" | "expenses" | "investors";
+type UnitFilter = "all" | "sold" | "unsold";
 
 function fmt(n: number) {
   return `₹${n.toLocaleString("en-IN")}`;
@@ -71,6 +75,51 @@ export default function ProjectDetail() {
   const [exporting, setExporting] = useState(false);
   const [pendingDeleteUnit, setPendingDeleteUnit] = useState<Unit | null>(null);
   const [showDeleteProject, setShowDeleteProject] = useState(false);
+  const [unitSearch, setUnitSearch] = useState("");
+  const [unitFilter, setUnitFilter] = useState<UnitFilter>("all");
+  const [expenseSearch, setExpenseSearch] = useState("");
+  const [viewAttachment, setViewAttachment] = useState<string | null>(null);
+
+  const projectId = project?.id ?? "";
+  const allUnits = getProjectUnits(projectId);
+  const allExpenses = getProjectExpenses(projectId);
+  const allInvestors = getProjectInvestors(projectId);
+  const units = useMemo(() => {
+    const q = unitSearch.trim().toLowerCase();
+    return allUnits.filter((u) => {
+      if (unitFilter !== "all" && (u.status ?? "unsold") !== unitFilter) return false;
+      if (!q) return true;
+      return (
+        u.title.toLowerCase().includes(q) ||
+        (u.customerName ?? "").toLowerCase().includes(q) ||
+        (u.customerNumber ?? "").toLowerCase().includes(q) ||
+        (u.customerRef ?? "").toLowerCase().includes(q)
+      );
+    });
+  }, [allUnits, unitSearch, unitFilter]);
+  const expenses = useMemo(() => {
+    const q = expenseSearch.trim().toLowerCase();
+    const filtered = q
+      ? allExpenses.filter(
+          (e) =>
+            e.title.toLowerCase().includes(q) ||
+            e.category.toLowerCase().includes(q) ||
+            (e.note ?? "").toLowerCase().includes(q)
+        )
+      : allExpenses;
+    return [...filtered].sort((a, b) => {
+      const d = b.date.localeCompare(a.date);
+      return d !== 0 ? d : b.id.localeCompare(a.id);
+    });
+  }, [allExpenses, expenseSearch]);
+  const investors = useMemo(
+    () =>
+      [...allInvestors].sort((a, b) => {
+        const d = b.date.localeCompare(a.date);
+        return d !== 0 ? d : b.id.localeCompare(a.id);
+      }),
+    [allInvestors]
+  );
 
   if (!project) {
     return (
@@ -80,9 +129,6 @@ export default function ProjectDetail() {
     );
   }
 
-  const units = getProjectUnits(project.id);
-  const expenses = getProjectExpenses(project.id);
-  const investors = getProjectInvestors(project.id);
   const received = getProjectReceived(project.id);
   const due = getProjectDue(project.id);
   const expenseTotal = getProjectExpenseTotal(project.id);
@@ -116,9 +162,9 @@ export default function ProjectDetail() {
     setExporting(true);
     try {
       const projectPayments = payments.filter((p) =>
-        units.some((u) => u.id === p.unitId)
+        allUnits.some((u) => u.id === p.unitId)
       );
-      const html = buildProjectPdfHtml(project, units, projectPayments, expenses, investors, received, due);
+      const html = buildProjectPdfHtml(project, allUnits, projectPayments, allExpenses, allInvestors, received, due);
       const { uri } = await Print.printToFileAsync({ html, base64: false });
       if (Platform.OS !== "web") {
         const canShare = await Sharing.isAvailableAsync();
@@ -222,17 +268,42 @@ export default function ProjectDetail() {
               onDelete={() => setPendingDeleteUnit(item)}
             />
           )}
-          ListEmptyComponent={<View style={{ marginTop: 48 }}><EmptyState icon="grid" title="No units yet" subtitle="Add units to track payments" /></View>}
-          ListHeaderComponent={
-            <TouchableOpacity
-              onPress={() => { setEditUnit(undefined); setShowAddUnit(true); }}
-              style={[styles.addRowBtn, { backgroundColor: colors.primary }]}
-            >
-              <Feather name="plus" size={18} color="#fff" />
-              <Text style={[styles.addRowBtnText, { color: "#fff" }]}>Add Unit</Text>
-            </TouchableOpacity>
+          ListEmptyComponent={
+            <View style={{ marginTop: 48 }}>
+              <EmptyState
+                icon="grid"
+                title={allUnits.length === 0 ? "No units yet" : "No matching units"}
+                subtitle={allUnits.length === 0 ? "Add units to track payments" : "Try a different search or filter"}
+              />
+            </View>
           }
-          scrollEnabled={!!units.length}
+          ListHeaderComponent={
+            <View style={{ gap: 10 }}>
+              <TouchableOpacity
+                onPress={() => { setEditUnit(undefined); setShowAddUnit(true); }}
+                style={[styles.addRowBtn, { backgroundColor: colors.primary }]}
+              >
+                <Feather name="plus" size={18} color="#fff" />
+                <Text style={[styles.addRowBtnText, { color: "#fff" }]}>Add Unit</Text>
+              </TouchableOpacity>
+              <SearchBar
+                value={unitSearch}
+                onChangeText={setUnitSearch}
+                placeholder="Search by title, customer, ref…"
+                colors={colors}
+              />
+              <FilterChips
+                value={unitFilter}
+                onChange={setUnitFilter}
+                colors={colors}
+                counts={{
+                  all: allUnits.length,
+                  sold: allUnits.filter((u) => (u.status ?? "unsold") === "sold").length,
+                  unsold: allUnits.filter((u) => (u.status ?? "unsold") === "unsold").length,
+                }}
+              />
+            </View>
+          }
           showsVerticalScrollIndicator={false}
         />
       )}
@@ -248,23 +319,39 @@ export default function ProjectDetail() {
               category={item.category}
               date={isoToDDMMYYYY(item.date)}
               amount={item.amount}
-              hasDoc={!!item.documentUri}
+              documentUri={item.documentUri}
               colors={colors}
               onEdit={() => { setEditExpense(item); setShowAddExpense(true); }}
               onDelete={() => confirmDelete("Expense", () => deleteExpense(item.id))}
+              onOpenAttachment={() => item.documentUri && setViewAttachment(item.documentUri)}
             />
           )}
-          ListEmptyComponent={<View style={{ marginTop: 48 }}><EmptyState icon="trending-down" title="No expenses yet" subtitle="Track project expenses here" /></View>}
-          ListHeaderComponent={
-            <TouchableOpacity
-              onPress={() => { setEditExpense(undefined); setShowAddExpense(true); }}
-              style={[styles.addRowBtn, { backgroundColor: colors.primary }]}
-            >
-              <Feather name="plus" size={18} color="#fff" />
-              <Text style={[styles.addRowBtnText, { color: "#fff" }]}>Add Expense</Text>
-            </TouchableOpacity>
+          ListEmptyComponent={
+            <View style={{ marginTop: 48 }}>
+              <EmptyState
+                icon="trending-down"
+                title={allExpenses.length === 0 ? "No expenses yet" : "No matching expenses"}
+                subtitle={allExpenses.length === 0 ? "Track project expenses here" : "Try a different search"}
+              />
+            </View>
           }
-          scrollEnabled={!!expenses.length}
+          ListHeaderComponent={
+            <View style={{ gap: 10 }}>
+              <TouchableOpacity
+                onPress={() => { setEditExpense(undefined); setShowAddExpense(true); }}
+                style={[styles.addRowBtn, { backgroundColor: colors.primary }]}
+              >
+                <Feather name="plus" size={18} color="#fff" />
+                <Text style={[styles.addRowBtnText, { color: "#fff" }]}>Add Expense</Text>
+              </TouchableOpacity>
+              <SearchBar
+                value={expenseSearch}
+                onChangeText={setExpenseSearch}
+                placeholder="Search by title, category, note…"
+                colors={colors}
+              />
+            </View>
+          }
           showsVerticalScrollIndicator={false}
         />
       )}
@@ -280,10 +367,11 @@ export default function ProjectDetail() {
               amount={item.amount}
               date={isoToDDMMYYYY(item.date)}
               note={item.note}
-              hasProof={!!item.proofUri}
+              proofUri={item.proofUri}
               colors={colors}
               onEdit={() => { setEditInvestor(item); setShowAddInvestor(true); }}
               onDelete={() => confirmDelete("Investor", () => deleteInvestor(item.id))}
+              onOpenAttachment={() => item.proofUri && setViewAttachment(item.proofUri)}
             />
           )}
           ListEmptyComponent={<View style={{ marginTop: 48 }}><EmptyState icon="users" title="No investors yet" subtitle="Track investor funds here" /></View>}
@@ -300,6 +388,12 @@ export default function ProjectDetail() {
           showsVerticalScrollIndicator={false}
         />
       )}
+
+      <AttachmentViewer
+        visible={!!viewAttachment}
+        uri={viewAttachment}
+        onClose={() => setViewAttachment(null)}
+      />
 
       <AddUnitModal
         visible={showAddUnit}
@@ -331,7 +425,7 @@ export default function ProjectDetail() {
       <TypeDeleteConfirmModal
         visible={showDeleteProject}
         title="Delete Project"
-        message={`This will permanently remove project "${project.name}" along with all ${units.length} units, ${expenses.length} expenses and ${investors.length} investor entries.`}
+        message={`This will permanently remove project "${project.name}" along with all ${allUnits.length} units, ${allExpenses.length} expenses and ${allInvestors.length} investor entries.`}
         onConfirm={handleConfirmedDeleteProject}
         onCancel={() => setShowDeleteProject(false)}
       />
@@ -423,19 +517,21 @@ function ExpenseRow({
   category,
   date,
   amount,
-  hasDoc,
+  documentUri,
   colors,
   onEdit,
   onDelete,
+  onOpenAttachment,
 }: {
   title: string;
   category: string;
   date: string;
   amount: number;
-  hasDoc: boolean;
+  documentUri?: string;
   colors: ReturnType<typeof import("@/hooks/useColors").useColors>;
   onEdit: () => void;
   onDelete: () => void;
+  onOpenAttachment: () => void;
 }) {
   return (
     <View style={[rowStyles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
@@ -443,13 +539,13 @@ function ExpenseRow({
         <Feather name="trending-down" size={18} color={colors.destructive} />
       </View>
       <View style={rowStyles.info}>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-          <Text style={[rowStyles.title, { color: colors.foreground }]}>{title}</Text>
-          {hasDoc && <Feather name="paperclip" size={12} color={colors.mutedForeground} />}
-        </View>
+        <Text style={[rowStyles.title, { color: colors.foreground }]}>{title}</Text>
         <Text style={[rowStyles.sub, { color: colors.mutedForeground }]}>{category} · {date}</Text>
       </View>
       <Text style={[rowStyles.amount, { color: colors.destructive }]}>₹{amount.toLocaleString("en-IN")}</Text>
+      {documentUri ? (
+        <AttachmentThumb uri={documentUri} colors={colors} onPress={onOpenAttachment} />
+      ) : null}
       <TouchableOpacity onPress={onEdit} style={rowStyles.actionBtn} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
         <Feather name="edit-2" size={15} color={colors.mutedForeground} />
       </TouchableOpacity>
@@ -465,19 +561,21 @@ function InvestorRow({
   amount,
   date,
   note,
-  hasProof,
+  proofUri,
   colors,
   onEdit,
   onDelete,
+  onOpenAttachment,
 }: {
   name: string;
   amount: number;
   date: string;
   note?: string;
-  hasProof: boolean;
+  proofUri?: string;
   colors: ReturnType<typeof import("@/hooks/useColors").useColors>;
   onEdit: () => void;
   onDelete: () => void;
+  onOpenAttachment: () => void;
 }) {
   return (
     <View style={[rowStyles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
@@ -485,13 +583,13 @@ function InvestorRow({
         <Feather name="user" size={18} color="#3182CE" />
       </View>
       <View style={rowStyles.info}>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-          <Text style={[rowStyles.title, { color: colors.foreground }]}>{name}</Text>
-          {hasProof && <Feather name="image" size={12} color={colors.mutedForeground} />}
-        </View>
+        <Text style={[rowStyles.title, { color: colors.foreground }]}>{name}</Text>
         <Text style={[rowStyles.sub, { color: colors.mutedForeground }]}>{date}{note ? ` · ${note}` : ""}</Text>
       </View>
       <Text style={[rowStyles.amount, { color: "#3182CE" }]}>₹{amount.toLocaleString("en-IN")}</Text>
+      {proofUri ? (
+        <AttachmentThumb uri={proofUri} colors={colors} onPress={onOpenAttachment} />
+      ) : null}
       <TouchableOpacity onPress={onEdit} style={rowStyles.actionBtn} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
         <Feather name="edit-2" size={15} color={colors.mutedForeground} />
       </TouchableOpacity>
@@ -501,6 +599,116 @@ function InvestorRow({
     </View>
   );
 }
+
+function AttachmentThumb({
+  uri,
+  colors,
+  onPress,
+}: {
+  uri: string;
+  colors: ReturnType<typeof import("@/hooks/useColors").useColors>;
+  onPress: () => void;
+}) {
+  const isImage = /\.(png|jpe?g|gif|webp|heic|heif|bmp)$/i.test(uri.split("?")[0]) || uri.startsWith("data:image");
+  return (
+    <TouchableOpacity onPress={onPress} hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }} activeOpacity={0.8}>
+      {isImage ? (
+        <Image source={{ uri }} style={rowStyles.thumb} />
+      ) : (
+        <View style={[rowStyles.thumb, { backgroundColor: colors.muted, alignItems: "center", justifyContent: "center" }]}>
+          <Feather name="file-text" size={16} color={colors.mutedForeground} />
+        </View>
+      )}
+    </TouchableOpacity>
+  );
+}
+
+function SearchBar({
+  value,
+  onChangeText,
+  placeholder,
+  colors,
+}: {
+  value: string;
+  onChangeText: (s: string) => void;
+  placeholder: string;
+  colors: ReturnType<typeof import("@/hooks/useColors").useColors>;
+}) {
+  return (
+    <View style={[searchStyles.wrap, { backgroundColor: colors.card, borderColor: colors.border }]}>
+      <Feather name="search" size={16} color={colors.mutedForeground} />
+      <TextInput
+        value={value}
+        onChangeText={onChangeText}
+        placeholder={placeholder}
+        placeholderTextColor={colors.mutedForeground}
+        style={[searchStyles.input, { color: colors.foreground }]}
+      />
+      {value.length > 0 ? (
+        <TouchableOpacity onPress={() => onChangeText("")} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+          <Feather name="x" size={16} color={colors.mutedForeground} />
+        </TouchableOpacity>
+      ) : null}
+    </View>
+  );
+}
+
+function FilterChips({
+  value,
+  onChange,
+  colors,
+  counts,
+}: {
+  value: UnitFilter;
+  onChange: (v: UnitFilter) => void;
+  colors: ReturnType<typeof import("@/hooks/useColors").useColors>;
+  counts: { all: number; sold: number; unsold: number };
+}) {
+  const options: { key: UnitFilter; label: string }[] = [
+    { key: "all", label: `All (${counts.all})` },
+    { key: "unsold", label: `Unsold (${counts.unsold})` },
+    { key: "sold", label: `Sold (${counts.sold})` },
+  ];
+  return (
+    <View style={[searchStyles.chipsRow, { backgroundColor: colors.card, borderColor: colors.border }]}>
+      {options.map((opt) => {
+        const active = value === opt.key;
+        return (
+          <TouchableOpacity
+            key={opt.key}
+            onPress={() => onChange(opt.key)}
+            style={[searchStyles.chip, active && { backgroundColor: colors.primary }]}
+          >
+            <Text
+              style={[
+                searchStyles.chipText,
+                { color: active ? colors.primaryForeground : colors.mutedForeground },
+              ]}
+            >
+              {opt.label}
+            </Text>
+          </TouchableOpacity>
+        );
+      })}
+    </View>
+  );
+}
+
+const searchStyles = StyleSheet.create({
+  wrap: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingHorizontal: 12,
+    paddingVertical: Platform.OS === "ios" ? 10 : 6,
+    borderRadius: 10,
+    borderWidth: 1,
+  },
+  input: { flex: 1, fontFamily: "Inter_400Regular", fontSize: 14, padding: 0 },
+  chipsRow: { flexDirection: "row", padding: 4, borderRadius: 10, borderWidth: 1, gap: 4 },
+  chip: { flex: 1, alignItems: "center", paddingVertical: 8, borderRadius: 8 },
+  chipText: { fontSize: 12, fontFamily: "Inter_600SemiBold" },
+});
 
 const rowStyles = StyleSheet.create({
   card: {
@@ -524,6 +732,7 @@ const rowStyles = StyleSheet.create({
   actionBtn: { padding: 4 },
   statusPill: { paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6 },
   statusText: { fontSize: 9, fontFamily: "Inter_700Bold", letterSpacing: 0.5 },
+  thumb: { width: 36, height: 36, borderRadius: 8 },
 });
 
 const styles = StyleSheet.create({

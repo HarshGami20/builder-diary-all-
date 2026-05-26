@@ -20,8 +20,12 @@ export default function HomeScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { projects } = useApp();
+  const { projects: rawProjects } = useApp();
   const [showAdd, setShowAdd] = useState(false);
+  const projects = React.useMemo(
+    () => [...rawProjects].sort((a, b) => (b.createdAt ?? "").localeCompare(a.createdAt ?? "")),
+    [rawProjects]
+  );
 
   const topPad = Platform.OS === "web" ? Math.max(insets.top, 67) : insets.top;
 

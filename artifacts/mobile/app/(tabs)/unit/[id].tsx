@@ -16,6 +16,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import AddPaymentModal from "@/components/AddPaymentModal";
+import AttachmentViewer from "@/components/AttachmentViewer";
 import EmptyState from "@/components/EmptyState";
 import PinConfirmModal from "@/components/PinConfirmModal";
 import { useApp } from "@/context/AppContext";
@@ -54,6 +55,9 @@ export default function UnitDetail() {
   const [editPayment, setEditPayment] = useState<Payment | undefined>();
   const [exporting, setExporting] = useState(false);
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
+  const [viewProof, setViewProof] = useState<string | null>(null);
+
+  const UNIT_BG = "#FBF7EE";
 
   if (!unit) {
     return (
@@ -116,7 +120,7 @@ export default function UnitDetail() {
   const dueStr = fmt(due);
 
   return (
-    <View style={[styles.container, { backgroundColor: colors.background }]}>
+    <View style={[styles.container, { backgroundColor: UNIT_BG }]}>
       {/* Header */}
       <View style={[styles.header, { paddingTop: topPad + 8, backgroundColor: colors.primary }]}>
         <View style={styles.headerTop}>
@@ -232,7 +236,13 @@ export default function UnitDetail() {
             </View>
             <View style={styles.payRight}>
               {item.proofUri ? (
-                <Image source={{ uri: item.proofUri }} style={styles.proofThumb} />
+                <TouchableOpacity
+                  onPress={() => setViewProof(item.proofUri ?? null)}
+                  activeOpacity={0.8}
+                  hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+                >
+                  <Image source={{ uri: item.proofUri }} style={styles.proofThumb} />
+                </TouchableOpacity>
               ) : null}
               <TouchableOpacity
                 onPress={() => openEditPayment(item)}
@@ -271,6 +281,12 @@ export default function UnitDetail() {
         message="This payment record will be permanently removed. PIN verification is required."
         onConfirm={handleConfirmedDelete}
         onCancel={() => setPendingDeleteId(null)}
+      />
+
+      <AttachmentViewer
+        visible={!!viewProof}
+        uri={viewProof}
+        onClose={() => setViewProof(null)}
       />
     </View>
   );
