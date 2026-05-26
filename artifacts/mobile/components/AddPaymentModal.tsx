@@ -1,4 +1,4 @@
-import { Feather } from "@expo/vector-icons";
+import { Camera, CircleCheck } from "lucide-react-native";
 import * as ImagePicker from "expo-image-picker";
 import React, { useEffect, useState } from "react";
 import {
@@ -172,7 +172,7 @@ export default function AddPaymentModal({ visible, unitId, editPayment, onClose 
             onPress={pickProof}
             style={[styles.attachBtn, { borderColor: proofUri ? colors.success : colors.border, backgroundColor: colors.muted }]}
           >
-            <Feather name={proofUri ? "check-circle" : "camera"} size={18} color={proofUri ? colors.success : colors.mutedForeground} />
+            {proofUri ? <CircleCheck size={18} color={colors.success} /> : <Camera size={18} color={colors.mutedForeground} />}
             <Text style={[styles.attachText, { color: proofUri ? colors.success : colors.mutedForeground }]}>
               {proofUri ? "Proof photo attached" : "Attach payment proof photo"}
             </Text>

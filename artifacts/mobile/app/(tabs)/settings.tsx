@@ -1,4 +1,14 @@
-import { Feather } from "@expo/vector-icons";
+import {
+  ArrowLeft,
+  ChevronRight,
+  Clock,
+  Download,
+  Lock,
+  LogOut,
+  Upload,
+  X,
+} from "lucide-react-native";
+import type { LucideIcon } from "lucide-react-native";
 import { useRouter } from "expo-router";
 import React, { useState } from "react";
 import {
@@ -135,7 +145,7 @@ export default function Settings() {
       <View style={[styles.container, { backgroundColor: colors.background, paddingTop: topPad + 40, paddingBottom: insets.bottom + 20 }]}>
         <View style={styles.pinHeader}>
           <TouchableOpacity onPress={() => { setPinStep("idle"); setPinError(""); setNewPinTemp(""); }} style={styles.cancelPinBtn}>
-            <Feather name="x" size={22} color={colors.mutedForeground} />
+            <X size={22} color={colors.mutedForeground} />
           </TouchableOpacity>
           <Text style={[styles.pinTitle, { color: colors.foreground }]}>{titles[pinStep]}</Text>
         </View>
@@ -151,7 +161,7 @@ export default function Settings() {
       <View style={[styles.header, { paddingTop: topPad + 12, backgroundColor: colors.card, borderBottomColor: colors.border }]}>
         <View style={styles.headerRow}>
           <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
-            <Feather name="arrow-left" size={22} color={colors.primary} />
+            <ArrowLeft size={22} color={colors.primary} />
           </TouchableOpacity>
           <Text style={[styles.headerTitle, { color: colors.foreground }]}>Settings</Text>
           <View style={{ width: 36 }} />
@@ -162,14 +172,14 @@ export default function Settings() {
         <Text style={[styles.sectionTitle, { color: colors.mutedForeground }]}>SECURITY</Text>
         <View style={[styles.section, { backgroundColor: colors.card, borderColor: colors.border }]}>
           <SettingRow
-            icon="lock"
+            Icon={Lock}
             label="Change PIN"
             onPress={() => setPinStep("current")}
             colors={colors}
           />
           <View style={[styles.divider, { backgroundColor: colors.border }]} />
           <SettingRow
-            icon="log-out"
+            Icon={LogOut}
             label="Lock App"
             onPress={handleLogout}
             colors={colors}
@@ -180,21 +190,21 @@ export default function Settings() {
         <Text style={[styles.sectionTitle, { color: colors.mutedForeground }]}>DATA</Text>
         <View style={[styles.section, { backgroundColor: colors.card, borderColor: colors.border }]}>
           <SettingRow
-            icon="download"
+            Icon={Download}
             label={busy === "export" ? "Exporting..." : "Export Database"}
             onPress={handleExport}
             colors={colors}
           />
           <View style={[styles.divider, { backgroundColor: colors.border }]} />
           <SettingRow
-            icon="upload"
+            Icon={Upload}
             label={busy === "import" ? "Importing..." : "Import Database"}
             onPress={handleImport}
             colors={colors}
           />
           <View style={[styles.divider, { backgroundColor: colors.border }]} />
           <SettingRow
-            icon="clock"
+            Icon={Clock}
             label="Activity Log"
             onPress={() => router.push("/activity-log")}
             colors={colors}
@@ -223,13 +233,13 @@ export default function Settings() {
 }
 
 function SettingRow({
-  icon,
+  Icon,
   label,
   onPress,
   colors,
   danger,
 }: {
-  icon: keyof typeof Feather.glyphMap;
+  Icon: LucideIcon;
   label: string;
   onPress: () => void;
   colors: ReturnType<typeof import("@/hooks/useColors").useColors>;
@@ -238,10 +248,10 @@ function SettingRow({
   return (
     <TouchableOpacity onPress={onPress} style={styles.settingRow} activeOpacity={0.7}>
       <View style={[styles.settingIcon, { backgroundColor: danger ? "#FFF5F5" : colors.secondary }]}>
-        <Feather name={icon} size={18} color={danger ? colors.destructive : colors.primary} />
+        <Icon size={18} color={danger ? colors.destructive : colors.primary} />
       </View>
       <Text style={[styles.settingLabel, { color: danger ? colors.destructive : colors.foreground }]}>{label}</Text>
-      <Feather name="chevron-right" size={18} color={colors.mutedForeground} />
+      <ChevronRight size={18} color={colors.mutedForeground} />
     </TouchableOpacity>
   );
 }
@@ -258,21 +268,21 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     elevation: 2,
   },
-  headerRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  headerRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   backBtn: { width: 36, height: 36, alignItems: "center", justifyContent: "center" },
-  headerTitle: { fontSize: 17, fontFamily: "Inter_600SemiBold" },
-  scroll: { padding: 20, gap: 0 },
-  sectionTitle: { fontSize: 12, fontFamily: "Inter_500Medium", letterSpacing: 0.8, marginBottom: 8, marginTop: 24 },
-  section: { borderRadius: 14, borderWidth: 1, overflow: "hidden" },
-  settingRow: { flexDirection: "row", alignItems: "center", gap: 14, padding: 16 },
-  settingIcon: { width: 36, height: 36, borderRadius: 10, alignItems: "center", justifyContent: "center" },
-  settingLabel: { flex: 1, fontSize: 16, fontFamily: "Inter_400Regular" },
-  divider: { height: 1, marginLeft: 66 },
-  infoRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", padding: 16 },
+  headerTitle: { flex: 1, fontSize: 17, fontFamily: "Inter_600SemiBold" },
+  scroll: { padding: 20, gap: 8 },
+  sectionTitle: { fontSize: 11, fontFamily: "Inter_600SemiBold", letterSpacing: 0.8, marginTop: 16, marginBottom: 6 },
+  section: { borderRadius: 12, borderWidth: 1, overflow: "hidden" },
+  divider: { height: 1, marginLeft: 56 },
+  settingRow: { flexDirection: "row", alignItems: "center", padding: 14, gap: 12 },
+  settingIcon: { width: 32, height: 32, borderRadius: 8, alignItems: "center", justifyContent: "center" },
+  settingLabel: { flex: 1, fontSize: 15, fontFamily: "Inter_500Medium" },
+  infoRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", padding: 14 },
   infoLabel: { fontSize: 15, fontFamily: "Inter_400Regular" },
   infoValue: { fontSize: 15, fontFamily: "Inter_500Medium" },
-  note: { fontSize: 13, fontFamily: "Inter_400Regular", textAlign: "center", marginTop: 24, lineHeight: 20 },
-  pinHeader: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 8 },
+  note: { fontSize: 12, fontFamily: "Inter_400Regular", textAlign: "center", lineHeight: 18, marginTop: 24 },
+  pinHeader: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 20 },
   cancelPinBtn: { width: 36, height: 36, alignItems: "center", justifyContent: "center" },
   pinTitle: { fontSize: 20, fontFamily: "Inter_600SemiBold" },
 });

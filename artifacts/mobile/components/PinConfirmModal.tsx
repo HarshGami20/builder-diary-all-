@@ -1,4 +1,4 @@
-import { Feather } from "@expo/vector-icons";
+import { TriangleAlert } from "lucide-react-native";
 import React, { useEffect, useState } from "react";
 import { Modal, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import PinPad from "@/components/PinPad";
@@ -54,7 +54,7 @@ export default function PinConfirmModal({
       <View style={styles.overlay}>
         <View style={[styles.card, { backgroundColor: colors.card }]}>
           <View style={[styles.iconWrap, { backgroundColor: "#FFF5F5" }]}>
-            <Feather name="alert-triangle" size={26} color={colors.destructive} />
+            <TriangleAlert size={26} color={colors.destructive} />
           </View>
           <Text style={[styles.title, { color: colors.foreground }]}>{title}</Text>
           <Text style={[styles.message, { color: colors.mutedForeground }]}>

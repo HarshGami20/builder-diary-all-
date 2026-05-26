@@ -1,4 +1,4 @@
-import { Feather } from "@expo/vector-icons";
+import { ChevronRight, MapPin } from "lucide-react-native";
 import React from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import type { Project } from "@/types";
@@ -32,10 +32,10 @@ export default function ProjectCard({ project, onPress }: ProjectCardProps) {
           <Text style={[styles.name, { color: colors.foreground }]} numberOfLines={1}>
             {project.name}
           </Text>
-          <Feather name="chevron-right" size={18} color={colors.mutedForeground} />
+          <ChevronRight size={18} color={colors.mutedForeground} />
         </View>
         <View style={styles.metaRow}>
-          <Feather name="map-pin" size={12} color={colors.mutedForeground} />
+          <MapPin size={12} color={colors.mutedForeground} />
           <Text style={[styles.meta, { color: colors.mutedForeground }]} numberOfLines={1}>
             {project.location}
           </Text>

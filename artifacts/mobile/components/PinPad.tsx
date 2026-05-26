@@ -1,4 +1,4 @@
-import { Feather } from "@expo/vector-icons";
+import { Delete } from "lucide-react-native";
 import * as Haptics from "expo-haptics";
 import React, { useState } from "react";
 import {
@@ -78,7 +78,7 @@ export default function PinPad({ length = 4, onComplete, error, onReset }: PinPa
             activeOpacity={0.7}
           >
             {key === "del" ? (
-              <Feather name="delete" size={22} color={colors.primary} />
+              <Delete size={22} color={colors.primary} />
             ) : (
               <Text style={[styles.keyText, { color: colors.foreground }]}>{key}</Text>
             )}

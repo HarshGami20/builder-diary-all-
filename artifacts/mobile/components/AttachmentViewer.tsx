@@ -1,4 +1,4 @@
-import { Feather } from "@expo/vector-icons";
+import { FileText, X } from "lucide-react-native";
 import React from "react";
 import {
   Image,
@@ -28,13 +28,13 @@ export default function AttachmentViewer({ uri, visible, onClose }: Props) {
     <Modal visible={visible && !!uri} transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.overlay}>
         <TouchableOpacity style={styles.closeBtn} onPress={onClose} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
-          <Feather name="x" size={26} color="#fff" />
+          <X size={26} color="#fff" />
         </TouchableOpacity>
         {uri && image ? (
           <Image source={{ uri }} style={styles.image} resizeMode="contain" />
         ) : uri ? (
           <View style={styles.docCard}>
-            <Feather name="file-text" size={48} color="#fff" />
+            <FileText size={48} color="#fff" />
             <Text style={styles.docText}>Document attached</Text>
             <TouchableOpacity
               style={styles.openBtn}

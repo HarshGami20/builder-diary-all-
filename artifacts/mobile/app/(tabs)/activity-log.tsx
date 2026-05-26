@@ -1,4 +1,5 @@
-import { Feather } from "@expo/vector-icons";
+import { ArrowLeft, CirclePlus, Clock, Pencil, Trash2 } from "lucide-react-native";
+import type { LucideIcon } from "lucide-react-native";
 import { useRouter } from "expo-router";
 import React from "react";
 import {
@@ -16,10 +17,10 @@ import { useApp } from "@/context/AppContext";
 import { useColors } from "@/hooks/useColors";
 import type { ActivityAction, ActivityEntity, ActivityLog } from "@/types";
 
-const ACTION_META: Record<ActivityAction, { icon: keyof typeof import("@expo/vector-icons").Feather.glyphMap; bg: string; fg: string }> = {
-  create: { icon: "plus-circle", bg: "#DCFCE7", fg: "#15803D" },
-  update: { icon: "edit-3", bg: "#FEF3C7", fg: "#A16207" },
-  delete: { icon: "trash-2", bg: "#FEE2E2", fg: "#B91C1C" },
+const ACTION_META: Record<ActivityAction, { Icon: LucideIcon; bg: string; fg: string }> = {
+  create: { Icon: CirclePlus, bg: "#DCFCE7", fg: "#15803D" },
+  update: { Icon: Pencil, bg: "#FEF3C7", fg: "#A16207" },
+  delete: { Icon: Trash2, bg: "#FEE2E2", fg: "#B91C1C" },
 };
 
 const ENTITY_LABEL: Record<ActivityEntity, string> = {
@@ -62,12 +63,11 @@ export default function ActivityLogScreen() {
       <View style={[styles.header, { paddingTop: topPad + 12, backgroundColor: colors.card, borderBottomColor: colors.border }]}>
         <View style={styles.headerRow}>
           <TouchableOpacity onPress={() => router.back()} style={styles.iconBtn}>
-            <Feather name="arrow-left" size={22} color={colors.primary} />
+            <ArrowLeft size={22} color={colors.primary} />
           </TouchableOpacity>
           <Text style={[styles.headerTitle, { color: colors.foreground }]}>Activity Log</Text>
           <TouchableOpacity onPress={handleClear} style={styles.iconBtn} disabled={activity.length === 0}>
-            <Feather
-              name="trash-2"
+            <Trash2
               size={20}
               color={activity.length === 0 ? colors.muted : colors.destructive}
             />
@@ -85,7 +85,7 @@ export default function ActivityLogScreen() {
         renderItem={({ item }) => <Row item={item} colors={colors} />}
         ListEmptyComponent={
           <View style={{ marginTop: 64 }}>
-            <EmptyState icon="clock" title="No activity yet" subtitle="Actions you take will be recorded here" />
+            <EmptyState icon={Clock} title="No activity yet" subtitle="Actions you take will be recorded here" />
           </View>
         }
         showsVerticalScrollIndicator={false}
@@ -96,10 +96,11 @@ export default function ActivityLogScreen() {
 
 function Row({ item, colors }: { item: ActivityLog; colors: ReturnType<typeof import("@/hooks/useColors").useColors> }) {
   const meta = ACTION_META[item.action];
+  const { Icon } = meta;
   return (
     <View style={[styles.row, { backgroundColor: colors.card, borderColor: colors.border }]}>
       <View style={[styles.icon, { backgroundColor: meta.bg }]}>
-        <Feather name={meta.icon} size={16} color={meta.fg} />
+        <Icon size={16} color={meta.fg} />
       </View>
       <View style={{ flex: 1 }}>
         <Text style={[styles.desc, { color: colors.foreground }]} numberOfLines={2}>

@@ -21,7 +21,6 @@ SplashScreen.preventAutoHideAsync();
 
 const queryClient = new QueryClient();
 
-const FeatherFontAsset = require("@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/Feather.ttf");
 
 function RootLayoutNav() {
   return (
@@ -37,8 +36,6 @@ export default function RootLayout() {
     Inter_500Medium,
     Inter_600SemiBold,
     Inter_700Bold,
-    Feather: FeatherFontAsset,
-    feather: FeatherFontAsset,
   });
 
   useEffect(() => {

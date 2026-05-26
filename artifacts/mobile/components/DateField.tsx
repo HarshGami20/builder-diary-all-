@@ -1,4 +1,4 @@
-import { Feather } from "@expo/vector-icons";
+import { Calendar } from "lucide-react-native";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import React, { useState } from "react";
 import { Platform, StyleSheet, Text, TouchableOpacity, View } from "react-native";
@@ -26,7 +26,7 @@ export default function DateField({ label, value, onChange }: Props) {
             { backgroundColor: colors.input, borderColor: colors.border },
           ]}
         >
-          <Feather name="calendar" size={16} color={colors.mutedForeground} />
+          <Calendar size={16} color={colors.mutedForeground} />
           <input
             type="date"
             value={value || ""}
@@ -58,7 +58,7 @@ export default function DateField({ label, value, onChange }: Props) {
         ]}
         activeOpacity={0.7}
       >
-        <Feather name="calendar" size={16} color={colors.mutedForeground} />
+        <Calendar size={16} color={colors.mutedForeground} />
         <Text style={[styles.text, { color: value ? colors.foreground : colors.mutedForeground }]}>
           {display}
         </Text>

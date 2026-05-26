@@ -1,4 +1,21 @@
-import { Feather } from "@expo/vector-icons";
+import {
+  ArrowLeft,
+  ChevronRight,
+  CircleAlert,
+  FileText,
+  House,
+  LayoutGrid,
+  MapPin,
+  Pencil,
+  Plus,
+  Search,
+  Trash2,
+  TrendingDown,
+  User,
+  Users,
+  X,
+} from "lucide-react-native";
+import type { LucideIcon } from "lucide-react-native";
 import * as Print from "expo-print";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import * as Sharing from "expo-sharing";
@@ -124,7 +141,7 @@ export default function ProjectDetail() {
   if (!project) {
     return (
       <View style={[styles.container, { backgroundColor: colors.background }]}>
-        <EmptyState icon="alert-circle" title="Project not found" />
+        <EmptyState icon={CircleAlert} title="Project not found" />
       </View>
     );
   }
@@ -186,10 +203,10 @@ export default function ProjectDetail() {
     }
   }
 
-  const TABS: { key: Tab; label: string; icon: keyof typeof Feather.glyphMap }[] = [
-    { key: "units", label: "Units", icon: "grid" },
-    { key: "expenses", label: "Expenses", icon: "trending-down" },
-    { key: "investors", label: "Investors", icon: "users" },
+  const TABS: { key: Tab; label: string; Icon: LucideIcon }[] = [
+    { key: "units", label: "Units", Icon: LayoutGrid },
+    { key: "expenses", label: "Expenses", Icon: TrendingDown },
+    { key: "investors", label: "Investors", Icon: Users },
   ];
 
   const topPad = Platform.OS === "web" ? Math.max(insets.top, 67) : insets.top;
@@ -200,20 +217,20 @@ export default function ProjectDetail() {
       <View style={[styles.header, { paddingTop: topPad + 8, backgroundColor: colors.primary }]}>
         <View style={styles.headerTop}>
           <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
-            <Feather name="arrow-left" size={22} color="#fff" />
+            <ArrowLeft size={22} color="#fff" />
           </TouchableOpacity>
           <Text style={styles.headerTitle} numberOfLines={1}>{project.name}</Text>
           <View style={{ flexDirection: "row", gap: 4 }}>
             <TouchableOpacity onPress={handleExportPdf} style={styles.backBtn} disabled={exporting}>
-              <Feather name="file-text" size={20} color={exporting ? "rgba(255,255,255,0.3)" : "#fff"} />
+              <FileText size={20} color={exporting ? "rgba(255,255,255,0.3)" : "#fff"} />
             </TouchableOpacity>
             <TouchableOpacity onPress={() => setShowDeleteProject(true)} style={styles.backBtn}>
-              <Feather name="trash-2" size={20} color="rgba(255,255,255,0.7)" />
+              <Trash2 size={20} color="rgba(255,255,255,0.7)" />
             </TouchableOpacity>
           </View>
         </View>
         <View style={styles.headerMeta}>
-          <Feather name="map-pin" size={13} color="rgba(255,255,255,0.7)" />
+          <MapPin size={13} color="rgba(255,255,255,0.7)" />
           <Text style={styles.headerMetaText}>{project.location}</Text>
           <Text style={styles.headerMetaDot}>·</Text>
           <Text style={styles.headerMetaText}>Started {isoToDDMMYYYY(project.startDate)}</Text>
@@ -242,7 +259,7 @@ export default function ProjectDetail() {
               onPress={() => setTab(t.key)}
               style={[styles.tabBtn, tab === t.key && styles.tabBtnActive]}
             >
-              <Feather name={t.icon} size={14} color={tab === t.key ? colors.primary : "rgba(255,255,255,0.7)"} />
+              <t.Icon size={14} color={tab === t.key ? colors.primary : "rgba(255,255,255,0.7)"} />
               <Text style={[styles.tabBtnText, { color: tab === t.key ? colors.primary : "rgba(255,255,255,0.7)" }]}>
                 {t.label}
               </Text>
@@ -271,7 +288,7 @@ export default function ProjectDetail() {
           ListEmptyComponent={
             <View style={{ marginTop: 48 }}>
               <EmptyState
-                icon="grid"
+                icon={LayoutGrid}
                 title={allUnits.length === 0 ? "No units yet" : "No matching units"}
                 subtitle={allUnits.length === 0 ? "Add units to track payments" : "Try a different search or filter"}
               />
@@ -283,7 +300,7 @@ export default function ProjectDetail() {
                 onPress={() => { setEditUnit(undefined); setShowAddUnit(true); }}
                 style={[styles.addRowBtn, { backgroundColor: colors.primary }]}
               >
-                <Feather name="plus" size={18} color="#fff" />
+                <Plus size={18} color="#fff" />
                 <Text style={[styles.addRowBtnText, { color: "#fff" }]}>Add Unit</Text>
               </TouchableOpacity>
               <SearchBar
@@ -329,7 +346,7 @@ export default function ProjectDetail() {
           ListEmptyComponent={
             <View style={{ marginTop: 48 }}>
               <EmptyState
-                icon="trending-down"
+                icon={TrendingDown}
                 title={allExpenses.length === 0 ? "No expenses yet" : "No matching expenses"}
                 subtitle={allExpenses.length === 0 ? "Track project expenses here" : "Try a different search"}
               />
@@ -341,7 +358,7 @@ export default function ProjectDetail() {
                 onPress={() => { setEditExpense(undefined); setShowAddExpense(true); }}
                 style={[styles.addRowBtn, { backgroundColor: colors.primary }]}
               >
-                <Feather name="plus" size={18} color="#fff" />
+                <Plus size={18} color="#fff" />
                 <Text style={[styles.addRowBtnText, { color: "#fff" }]}>Add Expense</Text>
               </TouchableOpacity>
               <SearchBar
@@ -374,13 +391,13 @@ export default function ProjectDetail() {
               onOpenAttachment={() => item.proofUri && setViewAttachment(item.proofUri)}
             />
           )}
-          ListEmptyComponent={<View style={{ marginTop: 48 }}><EmptyState icon="users" title="No investors yet" subtitle="Track investor funds here" /></View>}
+          ListEmptyComponent={<View style={{ marginTop: 48 }}><EmptyState icon={Users} title="No investors yet" subtitle="Track investor funds here" /></View>}
           ListHeaderComponent={
             <TouchableOpacity
               onPress={() => { setEditInvestor(undefined); setShowAddInvestor(true); }}
               style={[styles.addRowBtn, { backgroundColor: colors.primary }]}
             >
-              <Feather name="plus" size={18} color="#fff" />
+              <Plus size={18} color="#fff" />
               <Text style={[styles.addRowBtnText, { color: "#fff" }]}>Add Investor</Text>
             </TouchableOpacity>
           }
@@ -488,7 +505,7 @@ function UnitRow({
       activeOpacity={0.8}
     >
       <View style={[rowStyles.iconWrap, { backgroundColor: colors.secondary }]}>
-        <Feather name="home" size={18} color={colors.primary} />
+        <House size={18} color={colors.primary} />
       </View>
       <View style={rowStyles.info}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
@@ -502,12 +519,12 @@ function UnitRow({
         <Text style={[rowStyles.sub, { color: colors.mutedForeground }]}>Price: ₹{price.toLocaleString("en-IN")}</Text>
       </View>
       <TouchableOpacity onPress={onEdit} style={rowStyles.actionBtn} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-        <Feather name="edit-2" size={15} color={colors.mutedForeground} />
+        <Pencil size={15} color={colors.mutedForeground} />
       </TouchableOpacity>
       <TouchableOpacity onPress={onDelete} style={rowStyles.actionBtn} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-        <Feather name="trash-2" size={15} color={colors.destructive} />
+        <Trash2 size={15} color={colors.destructive} />
       </TouchableOpacity>
-      <Feather name="chevron-right" size={18} color={colors.mutedForeground} />
+      <ChevronRight size={18} color={colors.mutedForeground} />
     </TouchableOpacity>
   );
 }
@@ -536,7 +553,7 @@ function ExpenseRow({
   return (
     <View style={[rowStyles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
       <View style={[rowStyles.iconWrap, { backgroundColor: "#FFF5F5" }]}>
-        <Feather name="trending-down" size={18} color={colors.destructive} />
+        <TrendingDown size={18} color={colors.destructive} />
       </View>
       <View style={rowStyles.info}>
         <Text style={[rowStyles.title, { color: colors.foreground }]}>{title}</Text>
@@ -547,10 +564,10 @@ function ExpenseRow({
         <AttachmentThumb uri={documentUri} colors={colors} onPress={onOpenAttachment} />
       ) : null}
       <TouchableOpacity onPress={onEdit} style={rowStyles.actionBtn} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-        <Feather name="edit-2" size={15} color={colors.mutedForeground} />
+        <Pencil size={15} color={colors.mutedForeground} />
       </TouchableOpacity>
       <TouchableOpacity onPress={onDelete} style={rowStyles.actionBtn} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-        <Feather name="trash-2" size={15} color={colors.mutedForeground} />
+        <Trash2 size={15} color={colors.mutedForeground} />
       </TouchableOpacity>
     </View>
   );
@@ -580,7 +597,7 @@ function InvestorRow({
   return (
     <View style={[rowStyles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
       <View style={[rowStyles.iconWrap, { backgroundColor: "#EBF8FF" }]}>
-        <Feather name="user" size={18} color="#3182CE" />
+        <User size={18} color="#3182CE" />
       </View>
       <View style={rowStyles.info}>
         <Text style={[rowStyles.title, { color: colors.foreground }]}>{name}</Text>
@@ -591,10 +608,10 @@ function InvestorRow({
         <AttachmentThumb uri={proofUri} colors={colors} onPress={onOpenAttachment} />
       ) : null}
       <TouchableOpacity onPress={onEdit} style={rowStyles.actionBtn} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-        <Feather name="edit-2" size={15} color={colors.mutedForeground} />
+        <Pencil size={15} color={colors.mutedForeground} />
       </TouchableOpacity>
       <TouchableOpacity onPress={onDelete} style={rowStyles.actionBtn} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-        <Feather name="trash-2" size={15} color={colors.mutedForeground} />
+        <Trash2 size={15} color={colors.mutedForeground} />
       </TouchableOpacity>
     </View>
   );
@@ -616,7 +633,7 @@ function AttachmentThumb({
         <Image source={{ uri }} style={rowStyles.thumb} />
       ) : (
         <View style={[rowStyles.thumb, { backgroundColor: colors.muted, alignItems: "center", justifyContent: "center" }]}>
-          <Feather name="file-text" size={16} color={colors.mutedForeground} />
+          <FileText size={16} color={colors.mutedForeground} />
         </View>
       )}
     </TouchableOpacity>
@@ -636,7 +653,7 @@ function SearchBar({
 }) {
   return (
     <View style={[searchStyles.wrap, { backgroundColor: colors.card, borderColor: colors.border }]}>
-      <Feather name="search" size={16} color={colors.mutedForeground} />
+      <Search size={16} color={colors.mutedForeground} />
       <TextInput
         value={value}
         onChangeText={onChangeText}
@@ -646,7 +663,7 @@ function SearchBar({
       />
       {value.length > 0 ? (
         <TouchableOpacity onPress={() => onChangeText("")} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-          <Feather name="x" size={16} color={colors.mutedForeground} />
+          <X size={16} color={colors.mutedForeground} />
         </TouchableOpacity>
       ) : null}
     </View>

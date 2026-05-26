@@ -1,4 +1,4 @@
-import { Feather } from "@expo/vector-icons";
+import { House, Plus, Settings } from "lucide-react-native";
 import { useRouter } from "expo-router";
 import React, { useState } from "react";
 import {
@@ -44,13 +44,13 @@ export default function HomeScreen() {
               onPress={() => router.push("/settings")}
               style={[styles.iconBtn, { backgroundColor: colors.muted }]}
             >
-              <Feather name="settings" size={20} color={colors.mutedForeground} />
+              <Settings size={20} color={colors.mutedForeground} />
             </TouchableOpacity>
             <TouchableOpacity
               onPress={() => setShowAdd(true)}
               style={[styles.addBtn, { backgroundColor: colors.primary }]}
             >
-              <Feather name="plus" size={20} color={colors.primaryForeground} />
+              <Plus size={20} color={colors.primaryForeground} />
               <Text style={[styles.addBtnText, { color: colors.primaryForeground }]}>New Project</Text>
             </TouchableOpacity>
           </View>
@@ -73,7 +73,7 @@ export default function HomeScreen() {
         ListEmptyComponent={
           <View style={styles.emptyWrap}>
             <EmptyState
-              icon="home"
+              icon={House}
               title="No projects yet"
               subtitle="Tap 'New Project' to start tracking your real estate projects"
             />

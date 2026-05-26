@@ -1,4 +1,4 @@
-import { Feather } from "@expo/vector-icons";
+import { CircleCheck, Paperclip } from "lucide-react-native";
 import * as DocumentPicker from "expo-document-picker";
 import * as ImagePicker from "expo-image-picker";
 import React, { useEffect, useState } from "react";
@@ -223,7 +223,7 @@ export default function AddExpenseModal({ visible, projectId, editExpense, onClo
             onPress={pickDocument}
             style={[styles.attachBtn, { borderColor: colors.border, backgroundColor: colors.muted }]}
           >
-            <Feather name={documentUri ? "check-circle" : "paperclip"} size={18} color={documentUri ? colors.success : colors.mutedForeground} />
+            {documentUri ? <CircleCheck size={18} color={colors.success} /> : <Paperclip size={18} color={colors.mutedForeground} />}
             <Text style={[styles.attachText, { color: documentUri ? colors.success : colors.mutedForeground }]}>
               {documentUri ? "Document attached" : "Attach document / photo"}
             </Text>

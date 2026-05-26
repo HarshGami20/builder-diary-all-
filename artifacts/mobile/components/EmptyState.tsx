@@ -1,20 +1,20 @@
-import { Feather } from "@expo/vector-icons";
+import type { LucideIcon } from "lucide-react-native";
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useColors } from "@/hooks/useColors";
 
 interface EmptyStateProps {
-  icon: keyof typeof Feather.glyphMap;
+  icon: LucideIcon;
   title: string;
   subtitle?: string;
 }
 
-export default function EmptyState({ icon, title, subtitle }: EmptyStateProps) {
+export default function EmptyState({ icon: Icon, title, subtitle }: EmptyStateProps) {
   const colors = useColors();
   return (
     <View style={styles.container}>
       <View style={[styles.iconWrap, { backgroundColor: colors.muted }]}>
-        <Feather name={icon} size={28} color={colors.mutedForeground} />
+        <Icon size={28} color={colors.mutedForeground} />
       </View>
       <Text style={[styles.title, { color: colors.foreground }]}>{title}</Text>
       {subtitle ? (

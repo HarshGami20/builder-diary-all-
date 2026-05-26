@@ -1,4 +1,4 @@
-import { Feather } from "@expo/vector-icons";
+import { CircleCheck, ImagePlus } from "lucide-react-native";
 import * as ImagePicker from "expo-image-picker";
 import React, { useEffect, useState } from "react";
 import {
@@ -161,7 +161,7 @@ export default function AddInvestorModal({ visible, projectId, editInvestor, onC
             onPress={pickProof}
             style={[styles.attachBtn, { borderColor: colors.border, backgroundColor: colors.muted }]}
           >
-            <Feather name={proofUri ? "check-circle" : "image"} size={18} color={proofUri ? colors.success : colors.mutedForeground} />
+            {proofUri ? <CircleCheck size={18} color={colors.success} /> : <ImagePlus size={18} color={colors.mutedForeground} />}
             <Text style={[styles.attachText, { color: proofUri ? colors.success : colors.mutedForeground }]}>
               {proofUri ? "Proof attached" : "Attach proof photo"}
             </Text>

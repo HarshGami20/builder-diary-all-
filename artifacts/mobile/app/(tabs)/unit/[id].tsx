@@ -1,4 +1,16 @@
-import { Feather } from "@expo/vector-icons";
+import {
+  ArrowLeft,
+  CircleAlert,
+  CircleCheck,
+  DollarSign,
+  FileText,
+  Hash,
+  Pencil,
+  Phone,
+  Plus,
+  Trash2,
+  User,
+} from "lucide-react-native";
 import * as Print from "expo-print";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import * as Sharing from "expo-sharing";
@@ -62,7 +74,7 @@ export default function UnitDetail() {
   if (!unit) {
     return (
       <View style={[styles.container, { backgroundColor: colors.background }]}>
-        <EmptyState icon="alert-circle" title="Unit not found" />
+        <EmptyState icon={CircleAlert} title="Unit not found" />
       </View>
     );
   }
@@ -125,7 +137,7 @@ export default function UnitDetail() {
       <View style={[styles.header, { paddingTop: topPad + 8, backgroundColor: colors.primary }]}>
         <View style={styles.headerTop}>
           <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
-            <Feather name="arrow-left" size={22} color="#fff" />
+            <ArrowLeft size={22} color="#fff" />
           </TouchableOpacity>
           <Text style={styles.headerTitle} numberOfLines={1}>{unit.title}</Text>
           <TouchableOpacity
@@ -133,7 +145,7 @@ export default function UnitDetail() {
             style={styles.backBtn}
             disabled={exporting}
           >
-            <Feather name="file-text" size={20} color={exporting ? "rgba(255,255,255,0.3)" : "#fff"} />
+            <FileText size={20} color={exporting ? "rgba(255,255,255,0.3)" : "#fff"} />
           </TouchableOpacity>
         </View>
         {project && (
@@ -143,7 +155,7 @@ export default function UnitDetail() {
           <View style={styles.customerBox}>
             {unit.customerName ? (
               <View style={styles.customerRow}>
-                <Feather name="user" size={12} color="rgba(255,255,255,0.85)" />
+                <User size={12} color="rgba(255,255,255,0.85)" />
                 <Text style={styles.customerText} numberOfLines={1}>{unit.customerName}</Text>
               </View>
             ) : null}
@@ -157,7 +169,7 @@ export default function UnitDetail() {
                 }}
                 activeOpacity={0.7}
               >
-                <Feather name="phone" size={12} color="rgba(255,255,255,0.85)" />
+                <Phone size={12} color="rgba(255,255,255,0.85)" />
                 <Text
                   style={[styles.customerText, { textDecorationLine: "underline" }]}
                   numberOfLines={1}
@@ -168,7 +180,7 @@ export default function UnitDetail() {
             ) : null}
             {unit.customerRef ? (
               <View style={styles.customerRow}>
-                <Feather name="hash" size={12} color="rgba(255,255,255,0.85)" />
+                <Hash size={12} color="rgba(255,255,255,0.85)" />
                 <Text style={styles.customerText} numberOfLines={1}>{unit.customerRef}</Text>
               </View>
             ) : null}
@@ -216,7 +228,7 @@ export default function UnitDetail() {
               onPress={openAddPayment}
               style={[styles.addPayBtn, { backgroundColor: colors.success }]}
             >
-              <Feather name="plus" size={16} color="#fff" />
+              <Plus size={16} color="#fff" />
               <Text style={[styles.addPayBtnText, { color: "#fff" }]}>Record Payment</Text>
             </TouchableOpacity>
           </View>
@@ -224,7 +236,7 @@ export default function UnitDetail() {
         renderItem={({ item }) => (
           <View style={[styles.paymentCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
             <View style={[styles.payIconWrap, { backgroundColor: "#F0FFF4" }]}>
-              <Feather name="check-circle" size={18} color={colors.success} />
+              <CircleCheck size={18} color={colors.success} />
             </View>
             <View style={styles.payInfo}>
               <Text style={[styles.payAmount, { color: colors.foreground }]}>{fmt(item.amount)}</Text>
@@ -249,21 +261,21 @@ export default function UnitDetail() {
                 hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                 style={styles.payAction}
               >
-                <Feather name="edit-2" size={15} color={colors.mutedForeground} />
+                <Pencil size={15} color={colors.mutedForeground} />
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={() => setPendingDeleteId(item.id)}
                 hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                 style={styles.payAction}
               >
-                <Feather name="trash-2" size={15} color={colors.mutedForeground} />
+                <Trash2 size={15} color={colors.mutedForeground} />
               </TouchableOpacity>
             </View>
           </View>
         )}
         ListEmptyComponent={
           <View style={{ marginTop: 32 }}>
-            <EmptyState icon="dollar-sign" title="No payments yet" subtitle="Tap 'Record Payment' to add one" />
+            <EmptyState icon={DollarSign} title="No payments yet" subtitle="Tap 'Record Payment' to add one" />
           </View>
         }
       />
