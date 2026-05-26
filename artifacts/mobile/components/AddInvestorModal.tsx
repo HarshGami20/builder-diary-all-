@@ -12,9 +12,11 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import DateField from "@/components/DateField";
 import { useApp } from "@/context/AppContext";
 import { useColors } from "@/hooks/useColors";
 import type { Investor } from "@/types";
+import { isoToday } from "@/utils/date";
 
 interface Props {
   visible: boolean;
@@ -28,7 +30,7 @@ export default function AddInvestorModal({ visible, projectId, editInvestor, onC
   const { addInvestor, updateInvestor } = useApp();
   const [name, setName] = useState("");
   const [amount, setAmount] = useState("");
-  const [date, setDate] = useState(new Date().toISOString().split("T")[0]);
+  const [date, setDate] = useState(isoToday());
   const [note, setNote] = useState("");
   const [proofUri, setProofUri] = useState<string | undefined>();
   const [saving, setSaving] = useState(false);
@@ -46,7 +48,7 @@ export default function AddInvestorModal({ visible, projectId, editInvestor, onC
       } else {
         setName("");
         setAmount("");
-        setDate(new Date().toISOString().split("T")[0]);
+        setDate(isoToday());
         setNote("");
         setProofUri(undefined);
       }
@@ -133,16 +135,7 @@ export default function AddInvestorModal({ visible, projectId, editInvestor, onC
               keyboardType="decimal-pad"
             />
           </View>
-          <View style={styles.field}>
-            <Text style={[styles.label, { color: colors.mutedForeground }]}>Date (YYYY-MM-DD)</Text>
-            <TextInput
-              style={[styles.input, { color: colors.foreground, backgroundColor: colors.input, borderColor: colors.border }]}
-              value={date}
-              onChangeText={setDate}
-              placeholder="2024-01-15"
-              placeholderTextColor={colors.mutedForeground}
-            />
-          </View>
+          <DateField label="Date" value={date} onChange={setDate} />
           <View style={styles.field}>
             <Text style={[styles.label, { color: colors.mutedForeground }]}>Note (optional)</Text>
             <TextInput

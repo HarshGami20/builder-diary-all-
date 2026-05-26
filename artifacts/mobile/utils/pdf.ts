@@ -1,4 +1,5 @@
 import type { Expense, Investor, Payment, Project, Unit } from "@/types";
+import { isoToDDMMYYYY } from "@/utils/date";
 
 function fmt(n: number) {
   return `₹${n.toLocaleString("en-IN")}`;
@@ -16,8 +17,9 @@ export function buildUnitPdfHtml(
     .map(
       (p) => `
         <tr>
-          <td>${p.date}</td>
+          <td>${isoToDDMMYYYY(p.date)}</td>
           <td style="text-align:right;">${fmt(p.amount)}</td>
+          <td>${p.method || "-"}</td>
           <td>${p.note || "-"}</td>
           <td style="text-align:center;">${p.proofUri ? "Yes" : "No"}</td>
         </tr>`
@@ -72,7 +74,7 @@ ${
     ? "<p style='color:#718096;'>No payments recorded.</p>"
     : `<table>
   <thead>
-    <tr><th>Date</th><th style="text-align:right;">Amount</th><th>Note</th><th style="text-align:center;">Proof</th></tr>
+    <tr><th>Date</th><th style="text-align:right;">Amount</th><th>Via</th><th>Note</th><th style="text-align:center;">Proof</th></tr>
   </thead>
   <tbody>${rows}</tbody>
 </table>`
@@ -111,10 +113,11 @@ export function buildProjectPdfHtml(
     .sort((a, b) => a.date.localeCompare(b.date))
     .map(
       (e) => `<tr>
-        <td>${e.date}</td>
+        <td>${isoToDDMMYYYY(e.date)}</td>
         <td>${e.title}</td>
         <td>${e.category}</td>
         <td style="text-align:right;">${fmt(e.amount)}</td>
+        <td>${e.note || "-"}</td>
       </tr>`
     )
     .join("");
@@ -122,7 +125,7 @@ export function buildProjectPdfHtml(
   const investorRows = investors
     .map(
       (i) => `<tr>
-        <td>${i.date}</td>
+        <td>${isoToDDMMYYYY(i.date)}</td>
         <td>${i.name}</td>
         <td style="text-align:right;">${fmt(i.amount)}</td>
         <td>${i.note || "-"}</td>
@@ -159,7 +162,7 @@ export function buildProjectPdfHtml(
 </head>
 <body>
 <h1>${project.name}</h1>
-<div class="meta">${project.location} &bull; Started: ${project.startDate} &bull; Report: ${new Date().toLocaleDateString("en-IN")}</div>
+<div class="meta">${project.location} &bull; Started: ${isoToDDMMYYYY(project.startDate)} &bull; Report: ${new Date().toLocaleDateString("en-IN")}</div>
 
 <div class="summary">
   <div class="card">
@@ -198,7 +201,7 @@ ${units.length === 0 ? "<p style='color:#718096;'>No units added.</p>" : `
 <h2>Expenses</h2>
 ${expenses.length === 0 ? "<p style='color:#718096;'>No expenses recorded.</p>" : `
 <table>
-  <thead><tr><th>Date</th><th>Title</th><th>Category</th><th style="text-align:right;">Amount</th></tr></thead>
+  <thead><tr><th>Date</th><th>Title</th><th>Category</th><th style="text-align:right;">Amount</th><th>Note</th></tr></thead>
   <tbody>${expenseRows}</tbody>
 </table>`}
 

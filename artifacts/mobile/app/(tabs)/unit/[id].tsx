@@ -20,6 +20,7 @@ import PinConfirmModal from "@/components/PinConfirmModal";
 import { useApp } from "@/context/AppContext";
 import { useColors } from "@/hooks/useColors";
 import type { Payment } from "@/types";
+import { isoToDDMMYYYY } from "@/utils/date";
 import { buildUnitPdfHtml } from "@/utils/pdf";
 
 function fmt(n: number) {
@@ -132,6 +133,28 @@ export default function UnitDetail() {
         {project && (
           <Text style={styles.projectLabel}>{project.name}</Text>
         )}
+        {(unit.customerName || unit.customerNumber || unit.customerRef) && (
+          <View style={styles.customerBox}>
+            {unit.customerName ? (
+              <View style={styles.customerRow}>
+                <Feather name="user" size={12} color="rgba(255,255,255,0.85)" />
+                <Text style={styles.customerText} numberOfLines={1}>{unit.customerName}</Text>
+              </View>
+            ) : null}
+            {unit.customerNumber ? (
+              <View style={styles.customerRow}>
+                <Feather name="phone" size={12} color="rgba(255,255,255,0.85)" />
+                <Text style={styles.customerText} numberOfLines={1}>{unit.customerNumber}</Text>
+              </View>
+            ) : null}
+            {unit.customerRef ? (
+              <View style={styles.customerRow}>
+                <Feather name="hash" size={12} color="rgba(255,255,255,0.85)" />
+                <Text style={styles.customerText} numberOfLines={1}>{unit.customerRef}</Text>
+              </View>
+            ) : null}
+          </View>
+        )}
 
         {/* Progress bar */}
         <View style={styles.progressWrap}>
@@ -187,7 +210,9 @@ export default function UnitDetail() {
             <View style={styles.payInfo}>
               <Text style={[styles.payAmount, { color: colors.foreground }]}>{fmt(item.amount)}</Text>
               <Text style={[styles.payMeta, { color: colors.mutedForeground }]}>
-                {item.date}{item.note ? ` · ${item.note}` : ""}
+                {isoToDDMMYYYY(item.date)}
+                {item.method ? ` · ${item.method}` : ""}
+                {item.note ? ` · ${item.note}` : ""}
               </Text>
             </View>
             <View style={styles.payRight}>
@@ -259,7 +284,17 @@ const styles = StyleSheet.create({
   headerTop: { flexDirection: "row", alignItems: "center", gap: 12, paddingBottom: 4 },
   backBtn: { width: 36, height: 36, alignItems: "center", justifyContent: "center" },
   headerTitle: { flex: 1, fontSize: 18, fontFamily: "Inter_700Bold", color: "#fff", textAlign: "center" },
-  projectLabel: { fontSize: 13, color: "rgba(255,255,255,0.7)", fontFamily: "Inter_400Regular", textAlign: "center", marginBottom: 16 },
+  projectLabel: { fontSize: 13, color: "rgba(255,255,255,0.7)", fontFamily: "Inter_400Regular", textAlign: "center", marginBottom: 12 },
+  customerBox: {
+    backgroundColor: "rgba(255,255,255,0.1)",
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    marginBottom: 14,
+    gap: 4,
+  },
+  customerRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+  customerText: { fontSize: 13, color: "#fff", fontFamily: "Inter_500Medium", flexShrink: 1 },
   progressWrap: { marginBottom: 16, gap: 6 },
   progressBar: { height: 8, borderRadius: 4, overflow: "hidden" },
   progressFill: { height: "100%", borderRadius: 4 },

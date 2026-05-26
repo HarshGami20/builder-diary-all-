@@ -15,13 +15,20 @@ export interface Unit {
   title: string;
   price: number;
   status?: UnitStatus;
+  customerName?: string;
+  customerNumber?: string;
+  customerRef?: string;
 }
+
+export type PaymentMethod = "Cash" | "Cheque" | "UPI";
+export const PAYMENT_METHODS: PaymentMethod[] = ["Cash", "Cheque", "UPI"];
 
 export interface Payment {
   id: string;
   unitId: string;
   amount: number;
   date: string;
+  method?: PaymentMethod;
   proofUri?: string;
   note?: string;
 }
@@ -33,6 +40,7 @@ export interface Expense {
   category: string;
   date: string;
   amount: number;
+  note?: string;
   documentUri?: string;
 }
 

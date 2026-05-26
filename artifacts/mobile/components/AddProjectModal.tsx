@@ -10,8 +10,10 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import DateField from "@/components/DateField";
 import { useApp } from "@/context/AppContext";
 import { useColors } from "@/hooks/useColors";
+import { isoToday } from "@/utils/date";
 
 interface Props {
   visible: boolean;
@@ -25,16 +27,14 @@ export default function AddProjectModal({ visible, onClose, onCreated }: Props) 
   const [name, setName] = useState("");
   const [numUnits, setNumUnits] = useState("");
   const [location, setLocation] = useState("");
-  const [startDate, setStartDate] = useState(
-    new Date().toISOString().split("T")[0]
-  );
+  const [startDate, setStartDate] = useState(isoToday());
   const [saving, setSaving] = useState(false);
 
   function reset() {
     setName("");
     setNumUnits("");
     setLocation("");
-    setStartDate(new Date().toISOString().split("T")[0]);
+    setStartDate(isoToday());
   }
 
   async function handleSave() {
@@ -106,15 +106,7 @@ export default function AddProjectModal({ visible, onClose, onCreated }: Props) 
               placeholderTextColor={colors.mutedForeground}
             />
           </Field>
-          <Field label="Start Date (YYYY-MM-DD)" colors={colors}>
-            <TextInput
-              style={[styles.input, { color: colors.foreground, backgroundColor: colors.input, borderColor: colors.border }]}
-              value={startDate}
-              onChangeText={setStartDate}
-              placeholder="2024-01-15"
-              placeholderTextColor={colors.mutedForeground}
-            />
-          </Field>
+          <DateField label="Start Date" value={startDate} onChange={setStartDate} />
         </ScrollView>
       </KeyboardAvoidingView>
     </Modal>

@@ -12,9 +12,12 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import DateField from "@/components/DateField";
 import { useApp } from "@/context/AppContext";
 import { useColors } from "@/hooks/useColors";
-import type { Payment } from "@/types";
+import type { Payment, PaymentMethod } from "@/types";
+import { PAYMENT_METHODS } from "@/types";
+import { isoToday } from "@/utils/date";
 
 interface Props {
   visible: boolean;
@@ -27,7 +30,8 @@ export default function AddPaymentModal({ visible, unitId, editPayment, onClose 
   const colors = useColors();
   const { addPayment, updatePayment } = useApp();
   const [amount, setAmount] = useState("");
-  const [date, setDate] = useState(new Date().toISOString().split("T")[0]);
+  const [date, setDate] = useState(isoToday());
+  const [method, setMethod] = useState<PaymentMethod>("Cash");
   const [note, setNote] = useState("");
   const [proofUri, setProofUri] = useState<string | undefined>();
   const [saving, setSaving] = useState(false);
@@ -39,11 +43,13 @@ export default function AddPaymentModal({ visible, unitId, editPayment, onClose 
       if (editPayment) {
         setAmount(String(editPayment.amount));
         setDate(editPayment.date);
+        setMethod(editPayment.method ?? "Cash");
         setNote(editPayment.note ?? "");
         setProofUri(editPayment.proofUri);
       } else {
         setAmount("");
-        setDate(new Date().toISOString().split("T")[0]);
+        setDate(isoToday());
+        setMethod("Cash");
         setNote("");
         setProofUri(undefined);
       }
@@ -64,15 +70,17 @@ export default function AddPaymentModal({ visible, unitId, editPayment, onClose 
     if (!amount) return;
     setSaving(true);
     try {
+      const payload = {
+        amount: parseFloat(amount) || 0,
+        date,
+        method,
+        note: note.trim() || undefined,
+        proofUri,
+      };
       if (isEditing && editPayment) {
-        await updatePayment(editPayment.id, {
-          amount: parseFloat(amount) || 0,
-          date,
-          note: note.trim() || undefined,
-          proofUri,
-        });
+        await updatePayment(editPayment.id, payload);
       } else {
-        await addPayment({ unitId, amount: parseFloat(amount) || 0, date, note: note.trim() || undefined, proofUri });
+        await addPayment({ unitId, ...payload });
       }
       onClose();
     } finally {
@@ -113,15 +121,33 @@ export default function AddPaymentModal({ visible, unitId, editPayment, onClose 
               autoFocus={!isEditing}
             />
           </View>
+          <DateField label="Date" value={date} onChange={setDate} />
           <View style={styles.field}>
-            <Text style={[styles.label, { color: colors.mutedForeground }]}>Date (YYYY-MM-DD)</Text>
-            <TextInput
-              style={[styles.input, { color: colors.foreground, backgroundColor: colors.input, borderColor: colors.border }]}
-              value={date}
-              onChangeText={setDate}
-              placeholder="2024-01-15"
-              placeholderTextColor={colors.mutedForeground}
-            />
+            <Text style={[styles.label, { color: colors.mutedForeground }]}>Payment Via</Text>
+            <View style={[styles.segmented, { backgroundColor: colors.input, borderColor: colors.border }]}>
+              {PAYMENT_METHODS.map((m) => {
+                const active = method === m;
+                return (
+                  <TouchableOpacity
+                    key={m}
+                    onPress={() => setMethod(m)}
+                    style={[
+                      styles.segment,
+                      active && { backgroundColor: colors.primary },
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.segmentText,
+                        { color: active ? "#fff" : colors.mutedForeground },
+                      ]}
+                    >
+                      {m}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
           </View>
           <View style={styles.field}>
             <Text style={[styles.label, { color: colors.mutedForeground }]}>Note (optional)</Text>
@@ -173,6 +199,20 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontFamily: "Inter_400Regular",
   },
+  segmented: {
+    flexDirection: "row",
+    borderRadius: 10,
+    borderWidth: 1,
+    padding: 4,
+    gap: 4,
+  },
+  segment: {
+    flex: 1,
+    paddingVertical: 10,
+    borderRadius: 7,
+    alignItems: "center",
+  },
+  segmentText: { fontSize: 14, fontFamily: "Inter_600SemiBold" },
   attachBtn: {
     flexDirection: "row",
     alignItems: "center",

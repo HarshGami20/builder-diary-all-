@@ -19,9 +19,11 @@ import AddInvestorModal from "@/components/AddInvestorModal";
 import AddUnitModal from "@/components/AddUnitModal";
 import EmptyState from "@/components/EmptyState";
 import PinConfirmModal from "@/components/PinConfirmModal";
+import TypeDeleteConfirmModal from "@/components/TypeDeleteConfirmModal";
 import { useApp } from "@/context/AppContext";
 import { useColors } from "@/hooks/useColors";
 import type { Expense, Investor, Unit } from "@/types";
+import { isoToDDMMYYYY } from "@/utils/date";
 import { buildProjectPdfHtml } from "@/utils/pdf";
 
 type Tab = "units" | "expenses" | "investors";
@@ -68,6 +70,7 @@ export default function ProjectDetail() {
   const [editInvestor, setEditInvestor] = useState<Investor | undefined>();
   const [exporting, setExporting] = useState(false);
   const [pendingDeleteUnit, setPendingDeleteUnit] = useState<Unit | null>(null);
+  const [showDeleteProject, setShowDeleteProject] = useState(false);
 
   if (!project) {
     return (
@@ -93,19 +96,12 @@ export default function ProjectDetail() {
     ]);
   }
 
-  function handleDeleteProject() {
+  async function handleConfirmedDeleteProject() {
     if (!project) return;
-    Alert.alert("Delete Project", `Delete "${project.name}" and all its data?`, [
-      { text: "Cancel", style: "cancel" },
-      {
-        text: "Delete",
-        style: "destructive",
-        onPress: async () => {
-          await deleteProject(project.id);
-          router.replace("/home");
-        },
-      },
-    ]);
+    const projectId = project.id;
+    setShowDeleteProject(false);
+    await deleteProject(projectId);
+    router.replace("/home");
   }
 
   async function handleConfirmedDeleteUnit() {
@@ -165,7 +161,7 @@ export default function ProjectDetail() {
             <TouchableOpacity onPress={handleExportPdf} style={styles.backBtn} disabled={exporting}>
               <Feather name="file-text" size={20} color={exporting ? "rgba(255,255,255,0.3)" : "#fff"} />
             </TouchableOpacity>
-            <TouchableOpacity onPress={handleDeleteProject} style={styles.backBtn}>
+            <TouchableOpacity onPress={() => setShowDeleteProject(true)} style={styles.backBtn}>
               <Feather name="trash-2" size={20} color="rgba(255,255,255,0.7)" />
             </TouchableOpacity>
           </View>
@@ -174,7 +170,7 @@ export default function ProjectDetail() {
           <Feather name="map-pin" size={13} color="rgba(255,255,255,0.7)" />
           <Text style={styles.headerMetaText}>{project.location}</Text>
           <Text style={styles.headerMetaDot}>·</Text>
-          <Text style={styles.headerMetaText}>Started {project.startDate}</Text>
+          <Text style={styles.headerMetaText}>Started {isoToDDMMYYYY(project.startDate)}</Text>
         </View>
 
         {/* Summary Cards */}
@@ -250,7 +246,7 @@ export default function ProjectDetail() {
             <ExpenseRow
               title={item.title}
               category={item.category}
-              date={item.date}
+              date={isoToDDMMYYYY(item.date)}
               amount={item.amount}
               hasDoc={!!item.documentUri}
               colors={colors}
@@ -282,7 +278,7 @@ export default function ProjectDetail() {
             <InvestorRow
               name={item.name}
               amount={item.amount}
-              date={item.date}
+              date={isoToDDMMYYYY(item.date)}
               note={item.note}
               hasProof={!!item.proofUri}
               colors={colors}
@@ -330,6 +326,14 @@ export default function ProjectDetail() {
         message={`This will permanently remove unit "${pendingDeleteUnit?.title}" and all of its payment history. PIN verification is required.`}
         onConfirm={handleConfirmedDeleteUnit}
         onCancel={() => setPendingDeleteUnit(null)}
+      />
+
+      <TypeDeleteConfirmModal
+        visible={showDeleteProject}
+        title="Delete Project"
+        message={`This will permanently remove project "${project.name}" along with all ${units.length} units, ${expenses.length} expenses and ${investors.length} investor entries.`}
+        onConfirm={handleConfirmedDeleteProject}
+        onCancel={() => setShowDeleteProject(false)}
       />
     </View>
   );

@@ -157,6 +157,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   async function deleteProject(id: string) {
     const target = projects.find((p) => p.id === id);
     const deadUnitIds = units.filter((u) => u.projectId === id).map((u) => u.id);
+    const unitCount = deadUnitIds.length;
+    const paymentCount = payments.filter((p) => deadUnitIds.includes(p.unitId)).length;
+    const expenseCount = expenses.filter((e) => e.projectId === id).length;
+    const investorCount = investors.filter((i) => i.projectId === id).length;
     const nextUnits = units.filter((u) => u.projectId !== id);
     const nextPayments = payments.filter((p) => !deadUnitIds.includes(p.unitId));
     const nextExpenses = expenses.filter((e) => e.projectId !== id);
@@ -174,7 +178,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       persist(KEYS.EXPENSES, nextExpenses),
       persist(KEYS.INVESTORS, nextInvestors),
     ]);
-    await logActivity("delete", "project", `Deleted project "${target?.name ?? id}"`);
+    await logActivity(
+      "delete",
+      "project",
+      `Deleted project "${target?.name ?? id}" (${unitCount} units, ${paymentCount} payments, ${expenseCount} expenses, ${investorCount} investors)`
+    );
+  }
+
+  function projectNameOf(projectId: string): string {
+    return projects.find((p) => p.id === projectId)?.name ?? "(unknown project)";
   }
 
   async function addUnit(data: Omit<Unit, "id">): Promise<Unit> {
@@ -182,7 +194,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const next = [...units, item];
     setUnits(next);
     await persist(KEYS.UNITS, next);
-    await logActivity("create", "unit", `Added unit "${item.title}"`);
+    const customerBit = item.customerName ? ` for ${item.customerName}` : "";
+    await logActivity(
+      "create",
+      "unit",
+      `Added unit "${item.title}" (${item.status ?? "unsold"})${customerBit} in project "${projectNameOf(item.projectId)}"`
+    );
     return item;
   }
 
@@ -191,17 +208,29 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const next = units.map((u) => (u.id === id ? { ...u, ...data } : u));
     setUnits(next);
     await persist(KEYS.UNITS, next);
-    await logActivity("update", "unit", `Updated unit "${target?.title ?? id}"`);
+    const merged = { ...target, ...data } as Unit | undefined;
+    const project = target ? projectNameOf(target.projectId) : "(unknown project)";
+    const statusBit = merged?.status ? ` [${merged.status}]` : "";
+    await logActivity(
+      "update",
+      "unit",
+      `Updated unit "${target?.title ?? id}"${statusBit} in project "${project}"`
+    );
   }
 
   async function deleteUnit(id: string) {
     const target = units.find((u) => u.id === id);
+    const project = target ? projectNameOf(target.projectId) : "(unknown project)";
     const nextUnits = units.filter((u) => u.id !== id);
     const nextPayments = payments.filter((p) => p.unitId !== id);
     setUnits(nextUnits);
     setPayments(nextPayments);
     await Promise.all([persist(KEYS.UNITS, nextUnits), persist(KEYS.PAYMENTS, nextPayments)]);
-    await logActivity("delete", "unit", `Deleted unit "${target?.title ?? id}"`);
+    await logActivity(
+      "delete",
+      "unit",
+      `Deleted unit "${target?.title ?? id}" from project "${project}"`
+    );
   }
 
   async function addPayment(data: Omit<Payment, "id">): Promise<Payment> {
@@ -210,15 +239,30 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setPayments(next);
     await persist(KEYS.PAYMENTS, next);
     const unit = units.find((u) => u.id === item.unitId);
-    await logActivity("create", "payment", `Payment ₹${item.amount.toLocaleString("en-IN")} to ${unit?.title ?? "unit"}`);
+    const project = unit ? projectNameOf(unit.projectId) : "(unknown project)";
+    const methodBit = item.method ? ` via ${item.method}` : "";
+    await logActivity(
+      "create",
+      "payment",
+      `Payment ₹${item.amount.toLocaleString("en-IN")}${methodBit} for "${unit?.title ?? "unit"}" in "${project}"`
+    );
     return item;
   }
 
   async function updatePayment(id: string, data: Partial<Omit<Payment, "id" | "unitId">>) {
+    const target = payments.find((p) => p.id === id);
     const next = payments.map((p) => (p.id === id ? { ...p, ...data } : p));
     setPayments(next);
     await persist(KEYS.PAYMENTS, next);
-    await logActivity("update", "payment", `Updated payment record`);
+    const unit = target ? units.find((u) => u.id === target.unitId) : undefined;
+    const project = unit ? projectNameOf(unit.projectId) : "(unknown project)";
+    const merged = { ...target, ...data } as Payment | undefined;
+    const methodBit = merged?.method ? ` via ${merged.method}` : "";
+    await logActivity(
+      "update",
+      "payment",
+      `Updated payment ₹${(merged?.amount ?? 0).toLocaleString("en-IN")}${methodBit} for "${unit?.title ?? "unit"}" in "${project}"`
+    );
   }
 
   async function deletePayment(id: string) {
@@ -227,7 +271,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setPayments(next);
     await persist(KEYS.PAYMENTS, next);
     if (target) {
-      await logActivity("delete", "payment", `Deleted payment ₹${target.amount.toLocaleString("en-IN")}`);
+      const unit = units.find((u) => u.id === target.unitId);
+      const project = unit ? projectNameOf(unit.projectId) : "(unknown project)";
+      await logActivity(
+        "delete",
+        "payment",
+        `Deleted payment ₹${target.amount.toLocaleString("en-IN")} from "${unit?.title ?? "unit"}" in "${project}"`
+      );
     }
   }
 
@@ -236,7 +286,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const next = [...expenses, item];
     setExpenses(next);
     await persist(KEYS.EXPENSES, next);
-    await logActivity("create", "expense", `Expense "${item.title}" ₹${item.amount.toLocaleString("en-IN")}`);
+    await logActivity(
+      "create",
+      "expense",
+      `Expense "${item.title}" (${item.category}) ₹${item.amount.toLocaleString("en-IN")} in "${projectNameOf(item.projectId)}"`
+    );
     return item;
   }
 
@@ -245,7 +299,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const next = expenses.map((e) => (e.id === id ? { ...e, ...data } : e));
     setExpenses(next);
     await persist(KEYS.EXPENSES, next);
-    await logActivity("update", "expense", `Updated expense "${target?.title ?? id}"`);
+    const project = target ? projectNameOf(target.projectId) : "(unknown project)";
+    await logActivity(
+      "update",
+      "expense",
+      `Updated expense "${target?.title ?? id}" in "${project}"`
+    );
   }
 
   async function deleteExpense(id: string) {
@@ -253,7 +312,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const next = expenses.filter((e) => e.id !== id);
     setExpenses(next);
     await persist(KEYS.EXPENSES, next);
-    await logActivity("delete", "expense", `Deleted expense "${target?.title ?? id}"`);
+    const project = target ? projectNameOf(target.projectId) : "(unknown project)";
+    await logActivity(
+      "delete",
+      "expense",
+      `Deleted expense "${target?.title ?? id}" from "${project}"`
+    );
   }
 
   async function addInvestor(data: Omit<Investor, "id">): Promise<Investor> {
@@ -261,7 +325,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const next = [...investors, item];
     setInvestors(next);
     await persist(KEYS.INVESTORS, next);
-    await logActivity("create", "investor", `Investor "${item.name}" ₹${item.amount.toLocaleString("en-IN")}`);
+    await logActivity(
+      "create",
+      "investor",
+      `Investor "${item.name}" ₹${item.amount.toLocaleString("en-IN")} into "${projectNameOf(item.projectId)}"`
+    );
     return item;
   }
 
@@ -270,7 +338,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const next = investors.map((i) => (i.id === id ? { ...i, ...data } : i));
     setInvestors(next);
     await persist(KEYS.INVESTORS, next);
-    await logActivity("update", "investor", `Updated investor "${target?.name ?? id}"`);
+    const project = target ? projectNameOf(target.projectId) : "(unknown project)";
+    await logActivity(
+      "update",
+      "investor",
+      `Updated investor "${target?.name ?? id}" in "${project}"`
+    );
   }
 
   async function deleteInvestor(id: string) {
@@ -278,7 +351,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const next = investors.filter((i) => i.id !== id);
     setInvestors(next);
     await persist(KEYS.INVESTORS, next);
-    await logActivity("delete", "investor", `Deleted investor "${target?.name ?? id}"`);
+    const project = target ? projectNameOf(target.projectId) : "(unknown project)";
+    await logActivity(
+      "delete",
+      "investor",
+      `Deleted investor "${target?.name ?? id}" from "${project}"`
+    );
   }
 
   const getProjectUnits = useCallback(

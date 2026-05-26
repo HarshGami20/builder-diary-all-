@@ -15,9 +15,11 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import DateField from "@/components/DateField";
 import { useApp } from "@/context/AppContext";
 import { useColors } from "@/hooks/useColors";
 import type { Expense } from "@/types";
+import { isoToday } from "@/utils/date";
 
 const CATEGORIES = [
   "Materials",
@@ -42,8 +44,9 @@ export default function AddExpenseModal({ visible, projectId, editExpense, onClo
   const { addExpense, updateExpense } = useApp();
   const [expTitle, setExpTitle] = useState("");
   const [category, setCategory] = useState("Materials");
-  const [date, setDate] = useState(new Date().toISOString().split("T")[0]);
+  const [date, setDate] = useState(isoToday());
   const [amount, setAmount] = useState("");
+  const [note, setNote] = useState("");
   const [documentUri, setDocumentUri] = useState<string | undefined>();
   const [saving, setSaving] = useState(false);
 
@@ -56,12 +59,14 @@ export default function AddExpenseModal({ visible, projectId, editExpense, onClo
         setCategory(editExpense.category);
         setDate(editExpense.date);
         setAmount(String(editExpense.amount));
+        setNote(editExpense.note ?? "");
         setDocumentUri(editExpense.documentUri);
       } else {
         setExpTitle("");
         setCategory("Materials");
-        setDate(new Date().toISOString().split("T")[0]);
+        setDate(isoToday());
         setAmount("");
+        setNote("");
         setDocumentUri(undefined);
       }
     }
@@ -106,23 +111,18 @@ export default function AddExpenseModal({ visible, projectId, editExpense, onClo
     if (!expTitle.trim() || !amount) return;
     setSaving(true);
     try {
+      const payload = {
+        title: expTitle.trim(),
+        category,
+        date,
+        amount: parseFloat(amount) || 0,
+        note: note.trim() || undefined,
+        documentUri,
+      };
       if (isEditing && editExpense) {
-        await updateExpense(editExpense.id, {
-          title: expTitle.trim(),
-          category,
-          date,
-          amount: parseFloat(amount) || 0,
-          documentUri,
-        });
+        await updateExpense(editExpense.id, payload);
       } else {
-        await addExpense({
-          projectId,
-          title: expTitle.trim(),
-          category,
-          date,
-          amount: parseFloat(amount) || 0,
-          documentUri,
-        });
+        await addExpense({ projectId, ...payload });
       }
       onClose();
     } finally {
@@ -185,16 +185,7 @@ export default function AddExpenseModal({ visible, projectId, editExpense, onClo
               </View>
             </ScrollView>
           </View>
-          <View style={styles.field}>
-            <Text style={[styles.label, { color: colors.mutedForeground }]}>Date (YYYY-MM-DD)</Text>
-            <TextInput
-              style={[styles.input, { color: colors.foreground, backgroundColor: colors.input, borderColor: colors.border }]}
-              value={date}
-              onChangeText={setDate}
-              placeholder="2024-01-15"
-              placeholderTextColor={colors.mutedForeground}
-            />
-          </View>
+          <DateField label="Date" value={date} onChange={setDate} />
           <View style={styles.field}>
             <Text style={[styles.label, { color: colors.mutedForeground }]}>Amount (₹)</Text>
             <TextInput
@@ -204,6 +195,18 @@ export default function AddExpenseModal({ visible, projectId, editExpense, onClo
               placeholder="e.g. 25000"
               placeholderTextColor={colors.mutedForeground}
               keyboardType="decimal-pad"
+            />
+          </View>
+          <View style={styles.field}>
+            <Text style={[styles.label, { color: colors.mutedForeground }]}>Notes (optional)</Text>
+            <TextInput
+              style={[styles.input, styles.textarea, { color: colors.foreground, backgroundColor: colors.input, borderColor: colors.border }]}
+              value={note}
+              onChangeText={setNote}
+              placeholder="Any remarks about this expense..."
+              placeholderTextColor={colors.mutedForeground}
+              multiline
+              numberOfLines={3}
             />
           </View>
           <TouchableOpacity
@@ -246,6 +249,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontFamily: "Inter_400Regular",
   },
+  textarea: { minHeight: 80, textAlignVertical: "top" },
   chip: {
     paddingHorizontal: 14,
     paddingVertical: 8,

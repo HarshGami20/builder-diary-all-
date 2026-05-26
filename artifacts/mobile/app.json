@@ -16,7 +16,12 @@
     "ios": {
       "supportsTablet": false
     },
-    "android": {},
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/icon.png",
+        "backgroundColor": "#1E3A5F"
+      }
+    },
     "web": {
       "favicon": "./assets/images/icon.png"
     },
@@ -35,7 +40,8 @@
         {
           "photosPermission": "Allow BuildLedger to access your photos for payment proofs and document attachments."
         }
-      ]
+      ],
+      "@react-native-community/datetimepicker"
     ],
     "experiments": {
       "typedRoutes": true,

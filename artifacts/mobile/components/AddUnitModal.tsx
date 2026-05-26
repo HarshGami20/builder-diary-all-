@@ -27,6 +27,9 @@ export default function AddUnitModal({ visible, projectId, editUnit, onClose }: 
   const [title, setTitle] = useState("");
   const [price, setPrice] = useState("");
   const [status, setStatus] = useState<UnitStatus>("unsold");
+  const [customerName, setCustomerName] = useState("");
+  const [customerNumber, setCustomerNumber] = useState("");
+  const [customerRef, setCustomerRef] = useState("");
   const [saving, setSaving] = useState(false);
 
   const isEditing = !!editUnit;
@@ -37,10 +40,16 @@ export default function AddUnitModal({ visible, projectId, editUnit, onClose }: 
         setTitle(editUnit.title);
         setPrice(editUnit.price > 0 ? String(editUnit.price) : "");
         setStatus(editUnit.status ?? "unsold");
+        setCustomerName(editUnit.customerName ?? "");
+        setCustomerNumber(editUnit.customerNumber ?? "");
+        setCustomerRef(editUnit.customerRef ?? "");
       } else {
         setTitle("");
         setPrice("");
         setStatus("unsold");
+        setCustomerName("");
+        setCustomerNumber("");
+        setCustomerRef("");
       }
     }
   }, [visible, editUnit]);
@@ -49,10 +58,18 @@ export default function AddUnitModal({ visible, projectId, editUnit, onClose }: 
     if (!title.trim()) return;
     setSaving(true);
     try {
+      const payload = {
+        title: title.trim(),
+        price: parseFloat(price) || 0,
+        status,
+        customerName: customerName.trim() || undefined,
+        customerNumber: customerNumber.trim() || undefined,
+        customerRef: customerRef.trim() || undefined,
+      };
       if (isEditing && editUnit) {
-        await updateUnit(editUnit.id, { title: title.trim(), price: parseFloat(price) || 0, status });
+        await updateUnit(editUnit.id, payload);
       } else {
-        await addUnit({ projectId, title: title.trim(), price: parseFloat(price) || 0, status });
+        await addUnit({ projectId, ...payload });
       }
       onClose();
     } finally {
@@ -131,6 +148,43 @@ export default function AddUnitModal({ visible, projectId, editUnit, onClose }: 
               })}
             </View>
           </View>
+
+          <Text style={[styles.sectionHeader, { color: colors.foreground }]}>Customer Details</Text>
+          <Text style={[styles.sectionHint, { color: colors.mutedForeground }]}>
+            Optional — fill in if the unit is sold or reserved.
+          </Text>
+
+          <View style={styles.field}>
+            <Text style={[styles.label, { color: colors.mutedForeground }]}>Customer Name</Text>
+            <TextInput
+              style={[styles.input, { color: colors.foreground, backgroundColor: colors.input, borderColor: colors.border }]}
+              value={customerName}
+              onChangeText={setCustomerName}
+              placeholder="e.g. Priya Sharma"
+              placeholderTextColor={colors.mutedForeground}
+            />
+          </View>
+          <View style={styles.field}>
+            <Text style={[styles.label, { color: colors.mutedForeground }]}>Customer Number</Text>
+            <TextInput
+              style={[styles.input, { color: colors.foreground, backgroundColor: colors.input, borderColor: colors.border }]}
+              value={customerNumber}
+              onChangeText={setCustomerNumber}
+              placeholder="e.g. +91 98765 43210"
+              placeholderTextColor={colors.mutedForeground}
+              keyboardType="phone-pad"
+            />
+          </View>
+          <View style={styles.field}>
+            <Text style={[styles.label, { color: colors.mutedForeground }]}>Reference (Ref)</Text>
+            <TextInput
+              style={[styles.input, { color: colors.foreground, backgroundColor: colors.input, borderColor: colors.border }]}
+              value={customerRef}
+              onChangeText={setCustomerRef}
+              placeholder="e.g. Agreement no. / referrer"
+              placeholderTextColor={colors.mutedForeground}
+            />
+          </View>
         </ScrollView>
       </KeyboardAvoidingView>
     </Modal>
@@ -176,4 +230,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   segmentText: { fontSize: 14, fontFamily: "Inter_600SemiBold" },
+  sectionHeader: { fontSize: 15, fontFamily: "Inter_700Bold", marginTop: 4, marginBottom: 4 },
+  sectionHint: { fontSize: 12, fontFamily: "Inter_400Regular", marginBottom: 16 },
 });
