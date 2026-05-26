@@ -3,6 +3,7 @@ import {
   Alert,
   Modal,
   Platform,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -15,7 +16,7 @@ import { useApp } from "@/context/AppContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { useLicense } from "@/context/LicenseContext";
 import { useColors } from "@/hooks/useColors";
-import type { Project } from "@/types";
+import { PROJECT_TYPES, type Project, type ProjectType } from "@/types";
 import { isoToday } from "@/utils/date";
 
 interface Props {
@@ -35,6 +36,7 @@ export default function AddProjectModal({ visible, onClose, onCreated, onUpdated
   const [numUnits, setNumUnits] = useState("");
   const [location, setLocation] = useState("");
   const [startDate, setStartDate] = useState(isoToday());
+  const [projectType, setProjectType] = useState<ProjectType | undefined>(undefined);
   const [saving, setSaving] = useState(false);
 
   const isEditing = !!editProject;
@@ -45,6 +47,7 @@ export default function AddProjectModal({ visible, onClose, onCreated, onUpdated
       setNumUnits(String(editProject.numUnits));
       setLocation(editProject.location);
       setStartDate(editProject.startDate);
+      setProjectType(editProject.projectType);
     } else if (!visible) {
       reset();
     }
@@ -55,6 +58,7 @@ export default function AddProjectModal({ visible, onClose, onCreated, onUpdated
     setNumUnits("");
     setLocation("");
     setStartDate(isoToday());
+    setProjectType(undefined);
   }
 
   async function handleSave() {
@@ -75,6 +79,7 @@ export default function AddProjectModal({ visible, onClose, onCreated, onUpdated
           numUnits: parseInt(numUnits, 10) || 0,
           location: location.trim(),
           startDate,
+          projectType,
         });
         onUpdated?.();
         onClose();
@@ -84,6 +89,7 @@ export default function AddProjectModal({ visible, onClose, onCreated, onUpdated
           numUnits: parseInt(numUnits, 10) || 0,
           location: location.trim(),
           startDate,
+          projectType,
         });
         reset();
         onCreated?.(p.id);
@@ -149,6 +155,39 @@ export default function AddProjectModal({ visible, onClose, onCreated, onUpdated
             />
           </Field>
           <DateField label={t("startDateLabel")} value={startDate} onChange={setStartDate} />
+          <Field label={t("projectTypeLabel")} colors={colors}>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.chipRow}
+            >
+              {PROJECT_TYPES.map((type) => {
+                const selected = projectType === type;
+                return (
+                  <TouchableOpacity
+                    key={type}
+                    onPress={() => setProjectType(selected ? undefined : type)}
+                    style={[
+                      styles.chip,
+                      {
+                        backgroundColor: selected ? colors.primary : colors.input,
+                        borderColor: selected ? colors.primary : colors.border,
+                      },
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.chipText,
+                        { color: selected ? colors.primaryForeground : colors.foreground },
+                      ]}
+                    >
+                      {type}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
+          </Field>
         </KeyboardAwareScrollViewCompat>
       </View>
     </Modal>
@@ -190,4 +229,12 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontFamily: "Inter_400Regular",
   },
+  chipRow: { flexDirection: "row", gap: 8, paddingVertical: 2 },
+  chip: {
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 20,
+    borderWidth: 1,
+  },
+  chipText: { fontSize: 14, fontFamily: "Inter_500Medium" },
 });

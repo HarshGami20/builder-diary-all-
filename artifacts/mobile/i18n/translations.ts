@@ -179,6 +179,8 @@ const translations = {
     numberOfUnitsLabel: "Number of Units",
     locationLabel: "Location",
     startDateLabel: "Start Date",
+    projectTypeLabel: "Project Type",
+    projectTypePlaceholder: "Select type (optional)",
 
     // Modal — AddPayment
     editPayment: "Edit Payment",
@@ -376,6 +378,8 @@ const translations = {
     numberOfUnitsLabel: "यूनिट की संख्या",
     locationLabel: "स्थान",
     startDateLabel: "शुरुआत की तारीख",
+    projectTypeLabel: "प्रोजेक्ट प्रकार",
+    projectTypePlaceholder: "प्रकार चुनें (वैकल्पिक)",
 
     // Modal — AddPayment
     editPayment: "भुगतान संपादित करें",
@@ -569,6 +573,8 @@ const translations = {
     numberOfUnitsLabel: "યુનિટ્સની સંખ્યા",
     locationLabel: "સ્થળ",
     startDateLabel: "શરૂ તારીખ",
+    projectTypeLabel: "પ્રોજેક્ટ પ્રકાર",
+    projectTypePlaceholder: "પ્રકાર પસંદ કરો (વૈકલ્પિક)",
 
     // Modal — AddPayment
     editPayment: "ચુકવણી ફેરફાર",

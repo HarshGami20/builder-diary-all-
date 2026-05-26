@@ -1,9 +1,22 @@
+export const PROJECT_TYPES = [
+  "Commercial",
+  "Residential",
+  "High Rise",
+  "Low Rise",
+  "Row House",
+  "Gala",
+  "Hotel",
+] as const;
+
+export type ProjectType = typeof PROJECT_TYPES[number];
+
 export interface Project {
   id: string;
   name: string;
   numUnits: number;
   location: string;
   startDate: string;
+  projectType?: ProjectType;
   createdAt: string;
 }
 

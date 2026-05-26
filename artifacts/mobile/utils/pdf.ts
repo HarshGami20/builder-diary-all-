@@ -98,7 +98,7 @@ export function buildProjectPdfHtml(
     .map((u) => {
       const rec = payments.filter((p) => p.unitId === u.id).reduce((s, p) => s + p.amount, 0);
       const due = Math.max(0, u.price - rec);
-      const status = due === 0 && u.price > 0 ? "Sold" : rec > 0 ? "Partial" : "Pending";
+      const status = u.status === "sold" ? "Sold" : "Unsold";
       return `<tr>
         <td>${u.title}</td>
         <td style="text-align:right;">${fmt(u.price)}</td>
@@ -135,10 +135,8 @@ export function buildProjectPdfHtml(
 
   const totalExpenses = expenses.reduce((s, e) => s + e.amount, 0);
   const totalInvestors = investors.reduce((s, i) => s + i.amount, 0);
-  const soldCount = units.filter((u) => {
-    const rec = payments.filter((p) => p.unitId === u.id).reduce((s, p) => s + p.amount, 0);
-    return u.price > 0 && rec >= u.price;
-  }).length;
+  const totalReceivable = units.reduce((s, u) => s + u.price, 0);
+  const soldCount = units.filter((u) => u.status === "sold").length;
 
   return `<!DOCTYPE html>
 <html>
@@ -172,6 +170,10 @@ export function buildProjectPdfHtml(
   <div class="card">
     <div class="card-label">Units Sold</div>
     <div class="card-value" style="color:#38a169;">${soldCount}</div>
+  </div>
+  <div class="card">
+    <div class="card-label">Total Receivable</div>
+    <div class="card-value" style="color:#1e3a5f;">${fmt(totalReceivable)}</div>
   </div>
   <div class="card">
     <div class="card-label">Total Received</div>

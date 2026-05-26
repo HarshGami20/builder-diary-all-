@@ -232,6 +232,12 @@ export default function ProjectDetail() {
           <Text style={styles.headerMetaText}>{project.location}</Text>
           <Text style={styles.headerMetaDot}>·</Text>
           <Text style={styles.headerMetaText}>{t("started")} {isoToDDMMYYYY(project.startDate)}</Text>
+          {project.projectType ? (
+            <>
+              <Text style={styles.headerMetaDot}>·</Text>
+              <Text style={styles.headerMetaText}>{project.projectType}</Text>
+            </>
+          ) : null}
         </View>
 
         {/* Summary Cards */}
@@ -740,10 +746,10 @@ const rowStyles = StyleSheet.create({
 const styles = StyleSheet.create({
   container: { flex: 1 },
   header: { paddingHorizontal: 20, paddingBottom: 0 },
-  headerTop: { flexDirection: "row", alignItems: "center", gap: 8, paddingBottom: 6 },
+  headerTop: { flexDirection: "row", alignItems: "center", gap: 8, paddingBottom: 2 },
   backBtn: { width: 36, height: 36, alignItems: "center", justifyContent: "center" },
   headerTitle: { flex: 1, fontSize: 18, fontFamily: "Inter_700Bold", color: "#fff", textAlign: "left" },
-  headerMeta: { flexDirection: "row", alignItems: "center", gap: 4, paddingBottom: 14, paddingLeft: 44 },
+  headerMeta: { flexDirection: "row", alignItems: "center", gap: 4, paddingBottom: 10, paddingLeft: 44 },
   headerMetaText: { fontSize: 13, color: "rgba(255,255,255,0.7)", fontFamily: "Inter_400Regular" },
   headerMetaDot: { color: "rgba(255,255,255,0.5)", marginHorizontal: 2 },
   summaryScroll: { marginHorizontal: -20, paddingLeft: 20 },
