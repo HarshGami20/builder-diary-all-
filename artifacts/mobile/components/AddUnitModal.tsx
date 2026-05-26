@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   KeyboardAvoidingView,
   Modal,
@@ -12,31 +12,45 @@ import {
 } from "react-native";
 import { useApp } from "@/context/AppContext";
 import { useColors } from "@/hooks/useColors";
+import type { Unit } from "@/types";
 
 interface Props {
   visible: boolean;
   projectId: string;
+  editUnit?: Unit;
   onClose: () => void;
 }
 
-export default function AddUnitModal({ visible, projectId, onClose }: Props) {
+export default function AddUnitModal({ visible, projectId, editUnit, onClose }: Props) {
   const colors = useColors();
-  const { addUnit } = useApp();
+  const { addUnit, updateUnit } = useApp();
   const [title, setTitle] = useState("");
   const [price, setPrice] = useState("");
   const [saving, setSaving] = useState(false);
 
-  function reset() {
-    setTitle("");
-    setPrice("");
-  }
+  const isEditing = !!editUnit;
+
+  useEffect(() => {
+    if (visible) {
+      if (editUnit) {
+        setTitle(editUnit.title);
+        setPrice(editUnit.price > 0 ? String(editUnit.price) : "");
+      } else {
+        setTitle("");
+        setPrice("");
+      }
+    }
+  }, [visible, editUnit]);
 
   async function handleSave() {
     if (!title.trim()) return;
     setSaving(true);
     try {
-      await addUnit({ projectId, title: title.trim(), price: parseFloat(price) || 0 });
-      reset();
+      if (isEditing && editUnit) {
+        await updateUnit(editUnit.id, { title: title.trim(), price: parseFloat(price) || 0 });
+      } else {
+        await addUnit({ projectId, title: title.trim(), price: parseFloat(price) || 0 });
+      }
       onClose();
     } finally {
       setSaving(false);
@@ -49,17 +63,17 @@ export default function AddUnitModal({ visible, projectId, onClose }: Props) {
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <View style={[styles.header, { borderBottomColor: colors.border, backgroundColor: colors.card }]}>
-          <TouchableOpacity onPress={() => { reset(); onClose(); }} style={styles.cancelBtn}>
+          <TouchableOpacity onPress={onClose} style={styles.cancelBtn}>
             <Text style={[styles.cancel, { color: colors.mutedForeground }]}>Cancel</Text>
           </TouchableOpacity>
-          <Text style={[styles.title, { color: colors.foreground }]}>Add Unit</Text>
+          <Text style={[styles.title, { color: colors.foreground }]}>{isEditing ? "Edit Unit" : "Add Unit"}</Text>
           <TouchableOpacity
             onPress={handleSave}
             disabled={!valid || saving}
             style={[styles.saveBtn, { backgroundColor: valid ? colors.primary : colors.muted }]}
           >
             <Text style={[styles.saveText, { color: valid ? colors.primaryForeground : colors.mutedForeground }]}>
-              {saving ? "..." : "Add"}
+              {saving ? "..." : isEditing ? "Save" : "Add"}
             </Text>
           </TouchableOpacity>
         </View>

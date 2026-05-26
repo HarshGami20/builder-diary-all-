@@ -21,7 +21,7 @@ export default function Settings() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { logout, resetPin } = useAuth();
+  const { logout, verifyPin, resetPin } = useAuth();
   const [pinStep, setPinStep] = useState<PinStep>("idle");
   const [newPinTemp, setNewPinTemp] = useState("");
   const [pinError, setPinError] = useState("");
@@ -29,7 +29,7 @@ export default function Settings() {
   const topPad = Platform.OS === "web" ? Math.max(insets.top, 67) : insets.top;
 
   async function handleCurrentPin(pin: string) {
-    const ok = await resetPin(pin, pin);
+    const ok = await verifyPin(pin);
     if (!ok) {
       setPinError("Current PIN is incorrect");
       setTimeout(() => { setPinError(""); setPinStep("idle"); }, 2000);
@@ -39,20 +39,21 @@ export default function Settings() {
     }
   }
 
-  async function handleNewPin(pin: string) {
+  function handleNewPin(pin: string) {
     setNewPinTemp(pin);
     setPinStep("confirm");
   }
 
   async function handleConfirmPin(pin: string) {
     if (pin !== newPinTemp) {
-      setPinError("PINs don't match");
-      setPinStep("new");
+      setPinError("PINs don't match. Re-enter new PIN.");
       setNewPinTemp("");
-      setTimeout(() => setPinError(""), 2000);
+      setPinStep("new");
+      setTimeout(() => setPinError(""), 2500);
       return;
     }
-    await resetPin(newPinTemp, pin);
+    await resetPin(pin);
+    setNewPinTemp("");
     setPinStep("idle");
     setPinError("");
     Alert.alert("Success", "PIN updated successfully.");
@@ -80,7 +81,7 @@ export default function Settings() {
     return (
       <View style={[styles.container, { backgroundColor: colors.background, paddingTop: topPad + 40, paddingBottom: insets.bottom + 20 }]}>
         <View style={styles.pinHeader}>
-          <TouchableOpacity onPress={() => { setPinStep("idle"); setPinError(""); }} style={styles.cancelPinBtn}>
+          <TouchableOpacity onPress={() => { setPinStep("idle"); setPinError(""); setNewPinTemp(""); }} style={styles.cancelPinBtn}>
             <Feather name="x" size={22} color={colors.mutedForeground} />
           </TouchableOpacity>
           <Text style={[styles.pinTitle, { color: colors.foreground }]}>{titles[pinStep]}</Text>

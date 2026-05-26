@@ -1,5 +1,7 @@
 import { Feather } from "@expo/vector-icons";
+import * as Print from "expo-print";
 import { useLocalSearchParams, useRouter } from "expo-router";
+import * as Sharing from "expo-sharing";
 import React, { useState } from "react";
 import {
   Alert,
@@ -18,6 +20,8 @@ import AddUnitModal from "@/components/AddUnitModal";
 import EmptyState from "@/components/EmptyState";
 import { useApp } from "@/context/AppContext";
 import { useColors } from "@/hooks/useColors";
+import type { Expense, Investor, Unit } from "@/types";
+import { buildProjectPdfHtml } from "@/utils/pdf";
 
 type Tab = "units" | "expenses" | "investors";
 
@@ -42,6 +46,7 @@ export default function ProjectDetail() {
     deleteExpense,
     deleteInvestor,
     deleteProject,
+    payments,
   } = useApp();
 
   const project = projects.find((p) => p.id === id);
@@ -49,6 +54,10 @@ export default function ProjectDetail() {
   const [showAddUnit, setShowAddUnit] = useState(false);
   const [showAddExpense, setShowAddExpense] = useState(false);
   const [showAddInvestor, setShowAddInvestor] = useState(false);
+  const [editUnit, setEditUnit] = useState<Unit | undefined>();
+  const [editExpense, setEditExpense] = useState<Expense | undefined>();
+  const [editInvestor, setEditInvestor] = useState<Investor | undefined>();
+  const [exporting, setExporting] = useState(false);
 
   if (!project) {
     return (
@@ -86,6 +95,34 @@ export default function ProjectDetail() {
     ]);
   }
 
+  async function handleExportPdf() {
+    setExporting(true);
+    try {
+      const projectPayments = payments.filter((p) =>
+        units.some((u) => u.id === p.unitId)
+      );
+      const html = buildProjectPdfHtml(project, units, projectPayments, expenses, investors, received, due);
+      const { uri } = await Print.printToFileAsync({ html, base64: false });
+      if (Platform.OS !== "web") {
+        const canShare = await Sharing.isAvailableAsync();
+        if (canShare) {
+          await Sharing.shareAsync(uri, {
+            mimeType: "application/pdf",
+            dialogTitle: `${project.name} Report`,
+          });
+        } else {
+          Alert.alert("PDF saved", `Saved to: ${uri}`);
+        }
+      } else {
+        Alert.alert("PDF Generated", "Report generated successfully.");
+      }
+    } catch {
+      Alert.alert("Error", "Could not generate PDF.");
+    } finally {
+      setExporting(false);
+    }
+  }
+
   const TABS: { key: Tab; label: string; icon: keyof typeof Feather.glyphMap }[] = [
     { key: "units", label: "Units", icon: "grid" },
     { key: "expenses", label: "Expenses", icon: "trending-down" },
@@ -103,9 +140,14 @@ export default function ProjectDetail() {
             <Feather name="arrow-left" size={22} color="#fff" />
           </TouchableOpacity>
           <Text style={styles.headerTitle} numberOfLines={1}>{project.name}</Text>
-          <TouchableOpacity onPress={handleDeleteProject} style={styles.backBtn}>
-            <Feather name="trash-2" size={20} color="rgba(255,255,255,0.7)" />
-          </TouchableOpacity>
+          <View style={{ flexDirection: "row", gap: 4 }}>
+            <TouchableOpacity onPress={handleExportPdf} style={styles.backBtn} disabled={exporting}>
+              <Feather name="file-text" size={20} color={exporting ? "rgba(255,255,255,0.3)" : "#fff"} />
+            </TouchableOpacity>
+            <TouchableOpacity onPress={handleDeleteProject} style={styles.backBtn}>
+              <Feather name="trash-2" size={20} color="rgba(255,255,255,0.7)" />
+            </TouchableOpacity>
+          </View>
         </View>
         <View style={styles.headerMeta}>
           <Feather name="map-pin" size={13} color="rgba(255,255,255,0.7)" />
@@ -119,7 +161,11 @@ export default function ProjectDetail() {
           <View style={styles.summaryRow}>
             <SummaryCard label="Total Received" value={fmt(received)} color="#4ade80" />
             <SummaryCard label="Balance Due" value={fmt(due)} color="#fca5a5" />
-            <SummaryCard label={`${sold}/${units.length} Sold`} value={`${units.length} Units`} color="rgba(255,255,255,0.85)" />
+            <SummaryCard
+              label={`${sold}/${project.numUnits} Sold`}
+              value={`${project.numUnits} Units`}
+              color="rgba(255,255,255,0.85)"
+            />
           </View>
         </ScrollView>
 
@@ -152,13 +198,14 @@ export default function ProjectDetail() {
               price={item.price}
               colors={colors}
               onPress={() => router.push({ pathname: "/unit/[id]", params: { id: item.id, projectId: project.id } })}
+              onEdit={() => { setEditUnit(item); setShowAddUnit(true); }}
               onDelete={() => confirmDelete("Unit", () => deleteUnit(item.id))}
             />
           )}
           ListEmptyComponent={<View style={{ marginTop: 48 }}><EmptyState icon="grid" title="No units yet" subtitle="Add units to track payments" /></View>}
           ListHeaderComponent={
             <TouchableOpacity
-              onPress={() => setShowAddUnit(true)}
+              onPress={() => { setEditUnit(undefined); setShowAddUnit(true); }}
               style={[styles.addRowBtn, { backgroundColor: colors.primary }]}
             >
               <Feather name="plus" size={18} color="#fff" />
@@ -183,13 +230,14 @@ export default function ProjectDetail() {
               amount={item.amount}
               hasDoc={!!item.documentUri}
               colors={colors}
+              onEdit={() => { setEditExpense(item); setShowAddExpense(true); }}
               onDelete={() => confirmDelete("Expense", () => deleteExpense(item.id))}
             />
           )}
           ListEmptyComponent={<View style={{ marginTop: 48 }}><EmptyState icon="trending-down" title="No expenses yet" subtitle="Track project expenses here" /></View>}
           ListHeaderComponent={
             <TouchableOpacity
-              onPress={() => setShowAddExpense(true)}
+              onPress={() => { setEditExpense(undefined); setShowAddExpense(true); }}
               style={[styles.addRowBtn, { backgroundColor: colors.primary }]}
             >
               <Feather name="plus" size={18} color="#fff" />
@@ -214,13 +262,14 @@ export default function ProjectDetail() {
               note={item.note}
               hasProof={!!item.proofUri}
               colors={colors}
+              onEdit={() => { setEditInvestor(item); setShowAddInvestor(true); }}
               onDelete={() => confirmDelete("Investor", () => deleteInvestor(item.id))}
             />
           )}
           ListEmptyComponent={<View style={{ marginTop: 48 }}><EmptyState icon="users" title="No investors yet" subtitle="Track investor funds here" /></View>}
           ListHeaderComponent={
             <TouchableOpacity
-              onPress={() => setShowAddInvestor(true)}
+              onPress={() => { setEditInvestor(undefined); setShowAddInvestor(true); }}
               style={[styles.addRowBtn, { backgroundColor: colors.primary }]}
             >
               <Feather name="plus" size={18} color="#fff" />
@@ -232,9 +281,24 @@ export default function ProjectDetail() {
         />
       )}
 
-      <AddUnitModal visible={showAddUnit} projectId={project.id} onClose={() => setShowAddUnit(false)} />
-      <AddExpenseModal visible={showAddExpense} projectId={project.id} onClose={() => setShowAddExpense(false)} />
-      <AddInvestorModal visible={showAddInvestor} projectId={project.id} onClose={() => setShowAddInvestor(false)} />
+      <AddUnitModal
+        visible={showAddUnit}
+        projectId={project.id}
+        editUnit={editUnit}
+        onClose={() => { setShowAddUnit(false); setEditUnit(undefined); }}
+      />
+      <AddExpenseModal
+        visible={showAddExpense}
+        projectId={project.id}
+        editExpense={editExpense}
+        onClose={() => { setShowAddExpense(false); setEditExpense(undefined); }}
+      />
+      <AddInvestorModal
+        visible={showAddInvestor}
+        projectId={project.id}
+        editInvestor={editInvestor}
+        onClose={() => { setShowAddInvestor(false); setEditInvestor(undefined); }}
+      />
     </View>
   );
 }
@@ -266,12 +330,14 @@ function UnitRow({
   price,
   colors,
   onPress,
+  onEdit,
   onDelete,
 }: {
   title: string;
   price: number;
   colors: ReturnType<typeof import("@/hooks/useColors").useColors>;
   onPress: () => void;
+  onEdit: () => void;
   onDelete: () => void;
 }) {
   return (
@@ -287,8 +353,11 @@ function UnitRow({
         <Text style={[rowStyles.title, { color: colors.foreground }]}>{title}</Text>
         <Text style={[rowStyles.sub, { color: colors.mutedForeground }]}>Price: ₹{price.toLocaleString("en-IN")}</Text>
       </View>
-      <TouchableOpacity onPress={onDelete} style={rowStyles.deleteBtn} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-        <Feather name="trash-2" size={16} color={colors.destructive} />
+      <TouchableOpacity onPress={onEdit} style={rowStyles.actionBtn} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+        <Feather name="edit-2" size={15} color={colors.mutedForeground} />
+      </TouchableOpacity>
+      <TouchableOpacity onPress={onDelete} style={rowStyles.actionBtn} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+        <Feather name="trash-2" size={15} color={colors.destructive} />
       </TouchableOpacity>
       <Feather name="chevron-right" size={18} color={colors.mutedForeground} />
     </TouchableOpacity>
@@ -302,6 +371,7 @@ function ExpenseRow({
   amount,
   hasDoc,
   colors,
+  onEdit,
   onDelete,
 }: {
   title: string;
@@ -310,6 +380,7 @@ function ExpenseRow({
   amount: number;
   hasDoc: boolean;
   colors: ReturnType<typeof import("@/hooks/useColors").useColors>;
+  onEdit: () => void;
   onDelete: () => void;
 }) {
   return (
@@ -325,8 +396,11 @@ function ExpenseRow({
         <Text style={[rowStyles.sub, { color: colors.mutedForeground }]}>{category} · {date}</Text>
       </View>
       <Text style={[rowStyles.amount, { color: colors.destructive }]}>₹{amount.toLocaleString("en-IN")}</Text>
-      <TouchableOpacity onPress={onDelete} style={rowStyles.deleteBtn} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-        <Feather name="trash-2" size={16} color={colors.mutedForeground} />
+      <TouchableOpacity onPress={onEdit} style={rowStyles.actionBtn} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+        <Feather name="edit-2" size={15} color={colors.mutedForeground} />
+      </TouchableOpacity>
+      <TouchableOpacity onPress={onDelete} style={rowStyles.actionBtn} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+        <Feather name="trash-2" size={15} color={colors.mutedForeground} />
       </TouchableOpacity>
     </View>
   );
@@ -339,6 +413,7 @@ function InvestorRow({
   note,
   hasProof,
   colors,
+  onEdit,
   onDelete,
 }: {
   name: string;
@@ -347,6 +422,7 @@ function InvestorRow({
   note?: string;
   hasProof: boolean;
   colors: ReturnType<typeof import("@/hooks/useColors").useColors>;
+  onEdit: () => void;
   onDelete: () => void;
 }) {
   return (
@@ -362,8 +438,11 @@ function InvestorRow({
         <Text style={[rowStyles.sub, { color: colors.mutedForeground }]}>{date}{note ? ` · ${note}` : ""}</Text>
       </View>
       <Text style={[rowStyles.amount, { color: "#3182CE" }]}>₹{amount.toLocaleString("en-IN")}</Text>
-      <TouchableOpacity onPress={onDelete} style={rowStyles.deleteBtn} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-        <Feather name="trash-2" size={16} color={colors.mutedForeground} />
+      <TouchableOpacity onPress={onEdit} style={rowStyles.actionBtn} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+        <Feather name="edit-2" size={15} color={colors.mutedForeground} />
+      </TouchableOpacity>
+      <TouchableOpacity onPress={onDelete} style={rowStyles.actionBtn} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+        <Feather name="trash-2" size={15} color={colors.mutedForeground} />
       </TouchableOpacity>
     </View>
   );
@@ -373,7 +452,7 @@ const rowStyles = StyleSheet.create({
   card: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 12,
+    gap: 10,
     borderWidth: 1,
     borderRadius: 12,
     padding: 14,
@@ -388,13 +467,13 @@ const rowStyles = StyleSheet.create({
   title: { fontSize: 15, fontFamily: "Inter_500Medium" },
   sub: { fontSize: 12, fontFamily: "Inter_400Regular", marginTop: 2 },
   amount: { fontSize: 15, fontFamily: "Inter_600SemiBold" },
-  deleteBtn: { padding: 4 },
+  actionBtn: { padding: 4 },
 });
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
   header: { paddingHorizontal: 20, paddingBottom: 0 },
-  headerTop: { flexDirection: "row", alignItems: "center", gap: 12, paddingBottom: 6 },
+  headerTop: { flexDirection: "row", alignItems: "center", gap: 8, paddingBottom: 6 },
   backBtn: { width: 36, height: 36, alignItems: "center", justifyContent: "center" },
   headerTitle: { flex: 1, fontSize: 18, fontFamily: "Inter_700Bold", color: "#fff", textAlign: "center" },
   headerMeta: { flexDirection: "row", alignItems: "center", gap: 4, paddingBottom: 14 },

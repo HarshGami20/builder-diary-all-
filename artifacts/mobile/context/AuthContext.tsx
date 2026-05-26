@@ -9,7 +9,8 @@ interface AuthContextType {
   setupPin: (pin: string) => Promise<void>;
   login: (pin: string) => Promise<boolean>;
   logout: () => void;
-  resetPin: (currentPin: string, newPin: string) => Promise<boolean>;
+  verifyPin: (pin: string) => Promise<boolean>;
+  resetPin: (newPin: string) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | null>(null);
@@ -43,15 +44,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setIsAuthenticated(false);
   }
 
-  async function resetPin(currentPin: string, newPin: string): Promise<boolean> {
+  async function verifyPin(pin: string): Promise<boolean> {
     const stored = await SecureStore.getItemAsync(PIN_KEY);
-    if (stored !== currentPin) return false;
+    return stored === pin;
+  }
+
+  async function resetPin(newPin: string): Promise<void> {
     await SecureStore.setItemAsync(PIN_KEY, newPin);
-    return true;
   }
 
   return (
-    <AuthContext.Provider value={{ isAuthenticated, hasPin, setupPin, login, logout, resetPin }}>
+    <AuthContext.Provider value={{ isAuthenticated, hasPin, setupPin, login, logout, verifyPin, resetPin }}>
       {children}
     </AuthContext.Provider>
   );

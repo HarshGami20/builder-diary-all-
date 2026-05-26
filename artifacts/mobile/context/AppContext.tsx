@@ -43,12 +43,16 @@ interface AppContextType {
   addProject: (data: Omit<Project, "id" | "createdAt">) => Promise<Project>;
   deleteProject: (id: string) => Promise<void>;
   addUnit: (data: Omit<Unit, "id">) => Promise<Unit>;
+  updateUnit: (id: string, data: Partial<Omit<Unit, "id" | "projectId">>) => Promise<void>;
   deleteUnit: (id: string) => Promise<void>;
   addPayment: (data: Omit<Payment, "id">) => Promise<Payment>;
+  updatePayment: (id: string, data: Partial<Omit<Payment, "id" | "unitId">>) => Promise<void>;
   deletePayment: (id: string) => Promise<void>;
   addExpense: (data: Omit<Expense, "id">) => Promise<Expense>;
+  updateExpense: (id: string, data: Partial<Omit<Expense, "id" | "projectId">>) => Promise<void>;
   deleteExpense: (id: string) => Promise<void>;
   addInvestor: (data: Omit<Investor, "id">) => Promise<Investor>;
+  updateInvestor: (id: string, data: Partial<Omit<Investor, "id" | "projectId">>) => Promise<void>;
   deleteInvestor: (id: string) => Promise<void>;
   getProjectUnits: (projectId: string) => Unit[];
   getUnitPayments: (unitId: string) => Payment[];
@@ -125,6 +129,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     return item;
   }
 
+  async function updateUnit(id: string, data: Partial<Omit<Unit, "id" | "projectId">>) {
+    const next = units.map((u) => (u.id === id ? { ...u, ...data } : u));
+    setUnits(next);
+    await persist(KEYS.UNITS, next);
+  }
+
   async function deleteUnit(id: string) {
     const nextUnits = units.filter((u) => u.id !== id);
     const nextPayments = payments.filter((p) => p.unitId !== id);
@@ -141,6 +151,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     return item;
   }
 
+  async function updatePayment(id: string, data: Partial<Omit<Payment, "id" | "unitId">>) {
+    const next = payments.map((p) => (p.id === id ? { ...p, ...data } : p));
+    setPayments(next);
+    await persist(KEYS.PAYMENTS, next);
+  }
+
   async function deletePayment(id: string) {
     const next = payments.filter((p) => p.id !== id);
     setPayments(next);
@@ -155,6 +171,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     return item;
   }
 
+  async function updateExpense(id: string, data: Partial<Omit<Expense, "id" | "projectId">>) {
+    const next = expenses.map((e) => (e.id === id ? { ...e, ...data } : e));
+    setExpenses(next);
+    await persist(KEYS.EXPENSES, next);
+  }
+
   async function deleteExpense(id: string) {
     const next = expenses.filter((e) => e.id !== id);
     setExpenses(next);
@@ -167,6 +189,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setInvestors(next);
     await persist(KEYS.INVESTORS, next);
     return item;
+  }
+
+  async function updateInvestor(id: string, data: Partial<Omit<Investor, "id" | "projectId">>) {
+    const next = investors.map((i) => (i.id === id ? { ...i, ...data } : i));
+    setInvestors(next);
+    await persist(KEYS.INVESTORS, next);
   }
 
   async function deleteInvestor(id: string) {
@@ -205,7 +233,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     (unitId: string) => {
       const unit = units.find((u) => u.id === unitId);
       if (!unit) return 0;
-      return Math.max(0, unit.price - payments.filter((p) => p.unitId === unitId).reduce((s, p) => s + p.amount, 0));
+      return Math.max(
+        0,
+        unit.price -
+          payments.filter((p) => p.unitId === unitId).reduce((s, p) => s + p.amount, 0)
+      );
     },
     [units, payments]
   );
@@ -244,12 +276,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         addProject,
         deleteProject,
         addUnit,
+        updateUnit,
         deleteUnit,
         addPayment,
+        updatePayment,
         deletePayment,
         addExpense,
+        updateExpense,
         deleteExpense,
         addInvestor,
+        updateInvestor,
         deleteInvestor,
         getProjectUnits,
         getUnitPayments,

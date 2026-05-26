@@ -1,6 +1,6 @@
 import { Feather } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   KeyboardAvoidingView,
   Modal,
@@ -14,28 +14,41 @@ import {
 } from "react-native";
 import { useApp } from "@/context/AppContext";
 import { useColors } from "@/hooks/useColors";
+import type { Payment } from "@/types";
 
 interface Props {
   visible: boolean;
   unitId: string;
+  editPayment?: Payment;
   onClose: () => void;
 }
 
-export default function AddPaymentModal({ visible, unitId, onClose }: Props) {
+export default function AddPaymentModal({ visible, unitId, editPayment, onClose }: Props) {
   const colors = useColors();
-  const { addPayment } = useApp();
+  const { addPayment, updatePayment } = useApp();
   const [amount, setAmount] = useState("");
   const [date, setDate] = useState(new Date().toISOString().split("T")[0]);
   const [note, setNote] = useState("");
   const [proofUri, setProofUri] = useState<string | undefined>();
   const [saving, setSaving] = useState(false);
 
-  function reset() {
-    setAmount("");
-    setDate(new Date().toISOString().split("T")[0]);
-    setNote("");
-    setProofUri(undefined);
-  }
+  const isEditing = !!editPayment;
+
+  useEffect(() => {
+    if (visible) {
+      if (editPayment) {
+        setAmount(String(editPayment.amount));
+        setDate(editPayment.date);
+        setNote(editPayment.note ?? "");
+        setProofUri(editPayment.proofUri);
+      } else {
+        setAmount("");
+        setDate(new Date().toISOString().split("T")[0]);
+        setNote("");
+        setProofUri(undefined);
+      }
+    }
+  }, [visible, editPayment]);
 
   async function pickProof() {
     const result = await ImagePicker.launchImageLibraryAsync({
@@ -51,8 +64,16 @@ export default function AddPaymentModal({ visible, unitId, onClose }: Props) {
     if (!amount) return;
     setSaving(true);
     try {
-      await addPayment({ unitId, amount: parseFloat(amount) || 0, date, note: note.trim() || undefined, proofUri });
-      reset();
+      if (isEditing && editPayment) {
+        await updatePayment(editPayment.id, {
+          amount: parseFloat(amount) || 0,
+          date,
+          note: note.trim() || undefined,
+          proofUri,
+        });
+      } else {
+        await addPayment({ unitId, amount: parseFloat(amount) || 0, date, note: note.trim() || undefined, proofUri });
+      }
       onClose();
     } finally {
       setSaving(false);
@@ -65,17 +86,17 @@ export default function AddPaymentModal({ visible, unitId, onClose }: Props) {
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <View style={[styles.header, { borderBottomColor: colors.border, backgroundColor: colors.card }]}>
-          <TouchableOpacity onPress={() => { reset(); onClose(); }} style={styles.cancelBtn}>
+          <TouchableOpacity onPress={onClose} style={styles.cancelBtn}>
             <Text style={[styles.cancel, { color: colors.mutedForeground }]}>Cancel</Text>
           </TouchableOpacity>
-          <Text style={[styles.title, { color: colors.foreground }]}>Record Payment</Text>
+          <Text style={[styles.title, { color: colors.foreground }]}>{isEditing ? "Edit Payment" : "Record Payment"}</Text>
           <TouchableOpacity
             onPress={handleSave}
             disabled={!valid || saving}
             style={[styles.saveBtn, { backgroundColor: valid ? colors.success : colors.muted }]}
           >
             <Text style={[styles.saveText, { color: valid ? colors.successForeground : colors.mutedForeground }]}>
-              {saving ? "..." : "Save"}
+              {saving ? "..." : isEditing ? "Save" : "Record"}
             </Text>
           </TouchableOpacity>
         </View>
@@ -89,7 +110,7 @@ export default function AddPaymentModal({ visible, unitId, onClose }: Props) {
               placeholder="e.g. 500000"
               placeholderTextColor={colors.mutedForeground}
               keyboardType="decimal-pad"
-              autoFocus
+              autoFocus={!isEditing}
             />
           </View>
           <View style={styles.field}>

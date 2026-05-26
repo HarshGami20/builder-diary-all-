@@ -1,6 +1,6 @@
 import { Feather } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   KeyboardAvoidingView,
   Modal,
@@ -14,16 +14,18 @@ import {
 } from "react-native";
 import { useApp } from "@/context/AppContext";
 import { useColors } from "@/hooks/useColors";
+import type { Investor } from "@/types";
 
 interface Props {
   visible: boolean;
   projectId: string;
+  editInvestor?: Investor;
   onClose: () => void;
 }
 
-export default function AddInvestorModal({ visible, projectId, onClose }: Props) {
+export default function AddInvestorModal({ visible, projectId, editInvestor, onClose }: Props) {
   const colors = useColors();
-  const { addInvestor } = useApp();
+  const { addInvestor, updateInvestor } = useApp();
   const [name, setName] = useState("");
   const [amount, setAmount] = useState("");
   const [date, setDate] = useState(new Date().toISOString().split("T")[0]);
@@ -31,13 +33,25 @@ export default function AddInvestorModal({ visible, projectId, onClose }: Props)
   const [proofUri, setProofUri] = useState<string | undefined>();
   const [saving, setSaving] = useState(false);
 
-  function reset() {
-    setName("");
-    setAmount("");
-    setDate(new Date().toISOString().split("T")[0]);
-    setNote("");
-    setProofUri(undefined);
-  }
+  const isEditing = !!editInvestor;
+
+  useEffect(() => {
+    if (visible) {
+      if (editInvestor) {
+        setName(editInvestor.name);
+        setAmount(String(editInvestor.amount));
+        setDate(editInvestor.date);
+        setNote(editInvestor.note ?? "");
+        setProofUri(editInvestor.proofUri);
+      } else {
+        setName("");
+        setAmount("");
+        setDate(new Date().toISOString().split("T")[0]);
+        setNote("");
+        setProofUri(undefined);
+      }
+    }
+  }, [visible, editInvestor]);
 
   async function pickProof() {
     const result = await ImagePicker.launchImageLibraryAsync({
@@ -53,15 +67,24 @@ export default function AddInvestorModal({ visible, projectId, onClose }: Props)
     if (!name.trim() || !amount) return;
     setSaving(true);
     try {
-      await addInvestor({
-        projectId,
-        name: name.trim(),
-        amount: parseFloat(amount) || 0,
-        date,
-        note: note.trim() || undefined,
-        proofUri,
-      });
-      reset();
+      if (isEditing && editInvestor) {
+        await updateInvestor(editInvestor.id, {
+          name: name.trim(),
+          amount: parseFloat(amount) || 0,
+          date,
+          note: note.trim() || undefined,
+          proofUri,
+        });
+      } else {
+        await addInvestor({
+          projectId,
+          name: name.trim(),
+          amount: parseFloat(amount) || 0,
+          date,
+          note: note.trim() || undefined,
+          proofUri,
+        });
+      }
       onClose();
     } finally {
       setSaving(false);
@@ -74,17 +97,17 @@ export default function AddInvestorModal({ visible, projectId, onClose }: Props)
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <View style={[styles.header, { borderBottomColor: colors.border, backgroundColor: colors.card }]}>
-          <TouchableOpacity onPress={() => { reset(); onClose(); }} style={styles.cancelBtn}>
+          <TouchableOpacity onPress={onClose} style={styles.cancelBtn}>
             <Text style={[styles.cancel, { color: colors.mutedForeground }]}>Cancel</Text>
           </TouchableOpacity>
-          <Text style={[styles.title, { color: colors.foreground }]}>Add Investor</Text>
+          <Text style={[styles.title, { color: colors.foreground }]}>{isEditing ? "Edit Investor" : "Add Investor"}</Text>
           <TouchableOpacity
             onPress={handleSave}
             disabled={!valid || saving}
             style={[styles.saveBtn, { backgroundColor: valid ? colors.primary : colors.muted }]}
           >
             <Text style={[styles.saveText, { color: valid ? colors.primaryForeground : colors.mutedForeground }]}>
-              {saving ? "..." : "Add"}
+              {saving ? "..." : isEditing ? "Save" : "Add"}
             </Text>
           </TouchableOpacity>
         </View>

@@ -1,7 +1,7 @@
 import { Feather } from "@expo/vector-icons";
 import * as DocumentPicker from "expo-document-picker";
 import * as ImagePicker from "expo-image-picker";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   ActionSheetIOS,
   Alert,
@@ -17,6 +17,7 @@ import {
 } from "react-native";
 import { useApp } from "@/context/AppContext";
 import { useColors } from "@/hooks/useColors";
+import type { Expense } from "@/types";
 
 const CATEGORIES = [
   "Materials",
@@ -32,12 +33,13 @@ const CATEGORIES = [
 interface Props {
   visible: boolean;
   projectId: string;
+  editExpense?: Expense;
   onClose: () => void;
 }
 
-export default function AddExpenseModal({ visible, projectId, onClose }: Props) {
+export default function AddExpenseModal({ visible, projectId, editExpense, onClose }: Props) {
   const colors = useColors();
-  const { addExpense } = useApp();
+  const { addExpense, updateExpense } = useApp();
   const [expTitle, setExpTitle] = useState("");
   const [category, setCategory] = useState("Materials");
   const [date, setDate] = useState(new Date().toISOString().split("T")[0]);
@@ -45,13 +47,25 @@ export default function AddExpenseModal({ visible, projectId, onClose }: Props) 
   const [documentUri, setDocumentUri] = useState<string | undefined>();
   const [saving, setSaving] = useState(false);
 
-  function reset() {
-    setExpTitle("");
-    setCategory("Materials");
-    setDate(new Date().toISOString().split("T")[0]);
-    setAmount("");
-    setDocumentUri(undefined);
-  }
+  const isEditing = !!editExpense;
+
+  useEffect(() => {
+    if (visible) {
+      if (editExpense) {
+        setExpTitle(editExpense.title);
+        setCategory(editExpense.category);
+        setDate(editExpense.date);
+        setAmount(String(editExpense.amount));
+        setDocumentUri(editExpense.documentUri);
+      } else {
+        setExpTitle("");
+        setCategory("Materials");
+        setDate(new Date().toISOString().split("T")[0]);
+        setAmount("");
+        setDocumentUri(undefined);
+      }
+    }
+  }, [visible, editExpense]);
 
   async function pickDocument() {
     if (Platform.OS === "ios") {
@@ -92,15 +106,24 @@ export default function AddExpenseModal({ visible, projectId, onClose }: Props) 
     if (!expTitle.trim() || !amount) return;
     setSaving(true);
     try {
-      await addExpense({
-        projectId,
-        title: expTitle.trim(),
-        category,
-        date,
-        amount: parseFloat(amount) || 0,
-        documentUri,
-      });
-      reset();
+      if (isEditing && editExpense) {
+        await updateExpense(editExpense.id, {
+          title: expTitle.trim(),
+          category,
+          date,
+          amount: parseFloat(amount) || 0,
+          documentUri,
+        });
+      } else {
+        await addExpense({
+          projectId,
+          title: expTitle.trim(),
+          category,
+          date,
+          amount: parseFloat(amount) || 0,
+          documentUri,
+        });
+      }
       onClose();
     } finally {
       setSaving(false);
@@ -113,17 +136,17 @@ export default function AddExpenseModal({ visible, projectId, onClose }: Props) 
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <View style={[styles.header, { borderBottomColor: colors.border, backgroundColor: colors.card }]}>
-          <TouchableOpacity onPress={() => { reset(); onClose(); }} style={styles.cancelBtn}>
+          <TouchableOpacity onPress={onClose} style={styles.cancelBtn}>
             <Text style={[styles.cancel, { color: colors.mutedForeground }]}>Cancel</Text>
           </TouchableOpacity>
-          <Text style={[styles.title, { color: colors.foreground }]}>Add Expense</Text>
+          <Text style={[styles.title, { color: colors.foreground }]}>{isEditing ? "Edit Expense" : "Add Expense"}</Text>
           <TouchableOpacity
             onPress={handleSave}
             disabled={!valid || saving}
             style={[styles.saveBtn, { backgroundColor: valid ? colors.primary : colors.muted }]}
           >
             <Text style={[styles.saveText, { color: valid ? colors.primaryForeground : colors.mutedForeground }]}>
-              {saving ? "..." : "Add"}
+              {saving ? "..." : isEditing ? "Save" : "Add"}
             </Text>
           </TouchableOpacity>
         </View>

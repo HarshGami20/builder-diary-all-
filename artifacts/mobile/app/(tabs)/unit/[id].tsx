@@ -18,6 +18,7 @@ import AddPaymentModal from "@/components/AddPaymentModal";
 import EmptyState from "@/components/EmptyState";
 import { useApp } from "@/context/AppContext";
 import { useColors } from "@/hooks/useColors";
+import type { Payment } from "@/types";
 import { buildUnitPdfHtml } from "@/utils/pdf";
 
 function fmt(n: number) {
@@ -36,11 +37,11 @@ export default function UnitDetail() {
     getUnitReceived,
     getUnitDue,
     deletePayment,
-    deleteUnit,
   } = useApp();
 
   const unit = units.find((u) => u.id === id);
-  const [showAddPayment, setShowAddPayment] = useState(false);
+  const [showPaymentModal, setShowPaymentModal] = useState(false);
+  const [editPayment, setEditPayment] = useState<Payment | undefined>();
   const [exporting, setExporting] = useState(false);
 
   if (!unit) {
@@ -74,7 +75,7 @@ export default function UnitDetail() {
       } else {
         Alert.alert("PDF Generated", "PDF was generated successfully.");
       }
-    } catch (e) {
+    } catch {
       Alert.alert("Error", "Could not generate PDF.");
     } finally {
       setExporting(false);
@@ -86,6 +87,16 @@ export default function UnitDetail() {
       { text: "Cancel", style: "cancel" },
       { text: "Delete", style: "destructive", onPress: () => deletePayment(paymentId) },
     ]);
+  }
+
+  function openEditPayment(payment: Payment) {
+    setEditPayment(payment);
+    setShowPaymentModal(true);
+  }
+
+  function openAddPayment() {
+    setEditPayment(undefined);
+    setShowPaymentModal(true);
   }
 
   const topPad = Platform.OS === "web" ? Math.max(insets.top, 67) : insets.top;
@@ -149,7 +160,7 @@ export default function UnitDetail() {
           <View style={styles.listHeader}>
             <Text style={[styles.listHeading, { color: colors.foreground }]}>Payment History</Text>
             <TouchableOpacity
-              onPress={() => setShowAddPayment(true)}
+              onPress={openAddPayment}
               style={[styles.addPayBtn, { backgroundColor: colors.success }]}
             >
               <Feather name="plus" size={16} color="#fff" />
@@ -173,10 +184,18 @@ export default function UnitDetail() {
                 <Image source={{ uri: item.proofUri }} style={styles.proofThumb} />
               ) : null}
               <TouchableOpacity
+                onPress={() => openEditPayment(item)}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                style={styles.payAction}
+              >
+                <Feather name="edit-2" size={15} color={colors.mutedForeground} />
+              </TouchableOpacity>
+              <TouchableOpacity
                 onPress={() => confirmDeletePayment(item.id)}
                 hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                style={styles.payAction}
               >
-                <Feather name="trash-2" size={16} color={colors.mutedForeground} />
+                <Feather name="trash-2" size={15} color={colors.mutedForeground} />
               </TouchableOpacity>
             </View>
           </View>
@@ -189,9 +208,10 @@ export default function UnitDetail() {
       />
 
       <AddPaymentModal
-        visible={showAddPayment}
+        visible={showPaymentModal}
         unitId={unit.id}
-        onClose={() => setShowAddPayment(false)}
+        editPayment={editPayment}
+        onClose={() => { setShowPaymentModal(false); setEditPayment(undefined); }}
       />
     </View>
   );
@@ -244,6 +264,7 @@ const styles = StyleSheet.create({
   payInfo: { flex: 1 },
   payAmount: { fontSize: 17, fontFamily: "Inter_600SemiBold" },
   payMeta: { fontSize: 13, fontFamily: "Inter_400Regular", marginTop: 2 },
-  payRight: { flexDirection: "row", alignItems: "center", gap: 10 },
+  payRight: { flexDirection: "row", alignItems: "center", gap: 8 },
+  payAction: { padding: 4 },
   proofThumb: { width: 40, height: 40, borderRadius: 8 },
 });
