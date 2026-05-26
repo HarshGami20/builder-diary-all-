@@ -14,10 +14,12 @@ import AddProjectModal from "@/components/AddProjectModal";
 import EmptyState from "@/components/EmptyState";
 import ProjectCard from "@/components/ProjectCard";
 import { useApp } from "@/context/AppContext";
+import { useLanguage } from "@/context/LanguageContext";
 import { useColors } from "@/hooks/useColors";
 
 export default function HomeScreen() {
   const colors = useColors();
+  const { t } = useLanguage();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { projects: rawProjects } = useApp();
@@ -34,9 +36,9 @@ export default function HomeScreen() {
       <View style={[styles.header, { paddingTop: topPad + 12, backgroundColor: colors.card, borderBottomColor: colors.border }]}>
         <View style={styles.headerRow}>
           <View>
-            <Text style={[styles.appName, { color: colors.primary }]}>Builder Diary</Text>
+            <Text style={[styles.appName, { color: colors.primary }]}>{t("appName")}</Text>
             <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
-              {projects.length === 0 ? "No projects yet" : `${projects.length} project${projects.length !== 1 ? "s" : ""}`}
+              {projects.length === 0 ? t("noProjectsYet") : `${projects.length} project${projects.length !== 1 ? "s" : ""}`}
             </Text>
           </View>
           <View style={styles.headerActions}>
@@ -51,7 +53,7 @@ export default function HomeScreen() {
               style={[styles.addBtn, { backgroundColor: colors.primary }]}
             >
               <Plus size={20} color={colors.primaryForeground} />
-              <Text style={[styles.addBtnText, { color: colors.primaryForeground }]}>New Project</Text>
+              <Text style={[styles.addBtnText, { color: colors.primaryForeground }]}>{t("newProject")}</Text>
             </TouchableOpacity>
           </View>
         </View>

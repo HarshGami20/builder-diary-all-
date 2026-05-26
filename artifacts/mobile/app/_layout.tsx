@@ -16,6 +16,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { AppProvider } from "@/context/AppContext";
 import { AuthProvider } from "@/context/AuthContext";
+import { LanguageProvider } from "@/context/LanguageContext";
 import { LicenseProvider } from "@/context/LicenseContext";
 
 SplashScreen.preventAutoHideAsync();
@@ -52,6 +53,7 @@ export default function RootLayout() {
       <ErrorBoundary>
         <QueryClientProvider client={queryClient}>
           <AuthProvider>
+            <LanguageProvider>
             <LicenseProvider>
             <AppProvider>
               <GestureHandlerRootView style={{ flex: 1 }}>
@@ -61,6 +63,7 @@ export default function RootLayout() {
               </GestureHandlerRootView>
             </AppProvider>
             </LicenseProvider>
+            </LanguageProvider>
           </AuthProvider>
         </QueryClientProvider>
       </ErrorBoundary>

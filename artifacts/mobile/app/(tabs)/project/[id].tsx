@@ -6,7 +6,6 @@ import {
   House,
   LayoutGrid,
   MapPin,
-  Pencil,
   Plus,
   Search,
   Trash2,
@@ -74,7 +73,6 @@ export default function ProjectDetail() {
     getProjectExpenseTotal,
     getProjectInvestmentTotal,
     getSoldCount,
-    deleteUnit,
     deleteExpense,
     deleteInvestor,
     deleteProject,
@@ -90,7 +88,6 @@ export default function ProjectDetail() {
   const [editExpense, setEditExpense] = useState<Expense | undefined>();
   const [editInvestor, setEditInvestor] = useState<Investor | undefined>();
   const [exporting, setExporting] = useState(false);
-  const [pendingDeleteUnit, setPendingDeleteUnit] = useState<Unit | null>(null);
   const [showDeleteProject, setShowDeleteProject] = useState(false);
   const [unitSearch, setUnitSearch] = useState("");
   const [unitFilter, setUnitFilter] = useState<UnitFilter>("all");
@@ -165,13 +162,6 @@ export default function ProjectDetail() {
     setShowDeleteProject(false);
     await deleteProject(projectId);
     router.replace("/home");
-  }
-
-  async function handleConfirmedDeleteUnit() {
-    if (!pendingDeleteUnit) return;
-    const idToDelete = pendingDeleteUnit.id;
-    setPendingDeleteUnit(null);
-    await deleteUnit(idToDelete);
   }
 
   async function handleExportPdf() {
@@ -281,8 +271,6 @@ export default function ProjectDetail() {
               status={item.status ?? "unsold"}
               colors={colors}
               onPress={() => router.push({ pathname: "/unit/[id]", params: { id: item.id, projectId: project.id } })}
-              onEdit={() => { setEditUnit(item); setShowAddUnit(true); }}
-              onDelete={() => setPendingDeleteUnit(item)}
             />
           )}
           ListEmptyComponent={
@@ -431,14 +419,6 @@ export default function ProjectDetail() {
         onClose={() => { setShowAddInvestor(false); setEditInvestor(undefined); }}
       />
 
-      <PinConfirmModal
-        visible={!!pendingDeleteUnit}
-        title="Delete Unit"
-        message={`This will permanently remove unit "${pendingDeleteUnit?.title}" and all of its payment history. PIN verification is required.`}
-        onConfirm={handleConfirmedDeleteUnit}
-        onCancel={() => setPendingDeleteUnit(null)}
-      />
-
       <TypeDeleteConfirmModal
         visible={showDeleteProject}
         title="Delete Project"
@@ -486,16 +466,12 @@ function UnitRow({
   status,
   colors,
   onPress,
-  onEdit,
-  onDelete,
 }: {
   title: string;
   price: number;
   status: "sold" | "unsold";
   colors: ReturnType<typeof import("@/hooks/useColors").useColors>;
   onPress: () => void;
-  onEdit: () => void;
-  onDelete: () => void;
 }) {
   const isSold = status === "sold";
   return (
@@ -518,12 +494,6 @@ function UnitRow({
         </View>
         <Text style={[rowStyles.sub, { color: colors.mutedForeground }]}>Price: ₹{price.toLocaleString("en-IN")}</Text>
       </View>
-      <TouchableOpacity onPress={onEdit} style={rowStyles.actionBtn} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-        <Pencil size={15} color={colors.mutedForeground} />
-      </TouchableOpacity>
-      <TouchableOpacity onPress={onDelete} style={rowStyles.actionBtn} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-        <Trash2 size={15} color={colors.destructive} />
-      </TouchableOpacity>
       <ChevronRight size={18} color={colors.mutedForeground} />
     </TouchableOpacity>
   );

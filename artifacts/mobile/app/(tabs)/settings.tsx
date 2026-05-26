@@ -1,8 +1,10 @@
 import {
   ArrowLeft,
+  Check,
   ChevronRight,
   Clock,
   Download,
+  Globe,
   KeyRound,
   Lock,
   LogOut,
@@ -29,14 +31,17 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import PinPad from "@/components/PinPad";
 import { useApp } from "@/context/AppContext";
 import { useAuth } from "@/context/AuthContext";
+import { useLanguage } from "@/context/LanguageContext";
 import { useLicense } from "@/context/LicenseContext";
 import { useColors } from "@/hooks/useColors";
+import type { Language } from "@/i18n/translations";
 import { exportBackup, pickAndReadBackup } from "@/utils/backup";
 
 type PinStep = "idle" | "current" | "new" | "confirm";
 
 export default function Settings() {
   const colors = useColors();
+  const { language, setLanguage, t } = useLanguage();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { logout, verifyPin, resetPin } = useAuth();
@@ -196,6 +201,32 @@ export default function Settings() {
       </View>
 
       <ScrollView contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 24 + (Platform.OS === "web" ? 34 : 0) }]}>
+
+        <Text style={[styles.sectionTitle, { color: colors.mutedForeground }]}>LANGUAGE</Text>
+        <View style={[styles.section, { backgroundColor: colors.card, borderColor: colors.border }]}>
+          {(["en", "hi", "gu"] as Language[]).map((lang, idx, arr) => (
+            <React.Fragment key={lang}>
+              <TouchableOpacity
+                onPress={() => setLanguage(lang)}
+                style={styles.settingRow}
+                activeOpacity={0.7}
+              >
+                <View style={[styles.settingIcon, { backgroundColor: language === lang ? colors.secondary : colors.muted }]}>
+                  <Globe size={18} color={language === lang ? colors.primary : colors.mutedForeground} />
+                </View>
+                <Text style={[styles.settingLabel, { color: colors.foreground, flex: 1 }]}>
+                  {lang === "en" ? t("english") : lang === "hi" ? t("hindi") : t("gujarati")}
+                </Text>
+                {language === lang && (
+                  <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" }}>
+                    <Check size={13} color="#fff" />
+                  </View>
+                )}
+              </TouchableOpacity>
+              {idx < arr.length - 1 && <View style={[styles.divider, { backgroundColor: colors.border }]} />}
+            </React.Fragment>
+          ))}
+        </View>
 
         <Text style={[styles.sectionTitle, { color: colors.mutedForeground }]}>LICENSE</Text>
         <View style={[styles.section, { backgroundColor: colors.card, borderColor: colors.border }]}>

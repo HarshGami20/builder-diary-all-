@@ -28,6 +28,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import AddPaymentModal from "@/components/AddPaymentModal";
+import AddUnitModal from "@/components/AddUnitModal";
 import AttachmentViewer from "@/components/AttachmentViewer";
 import EmptyState from "@/components/EmptyState";
 import PinConfirmModal from "@/components/PinConfirmModal";
@@ -60,6 +61,7 @@ export default function UnitDetail() {
     getUnitReceived,
     getUnitDue,
     deletePayment,
+    deleteUnit,
   } = useApp();
 
   const unit = units.find((u) => u.id === id);
@@ -68,8 +70,8 @@ export default function UnitDetail() {
   const [exporting, setExporting] = useState(false);
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const [viewProof, setViewProof] = useState<string | null>(null);
-
-  const UNIT_BG = "#FBF7EE";
+  const [showEditUnit, setShowEditUnit] = useState(false);
+  const [pendingDeleteUnit, setPendingDeleteUnit] = useState(false);
 
   if (!unit) {
     return (
@@ -85,6 +87,12 @@ export default function UnitDetail() {
   const due = getUnitDue(unit.id);
   const progress = unit.price > 0 ? Math.min(received / unit.price, 1) : 0;
   const isSold = unit.status === "sold";
+
+  async function handleConfirmedDeleteUnit() {
+    setPendingDeleteUnit(false);
+    await deleteUnit(unit!.id);
+    router.back();
+  }
 
   async function handleExportPdf() {
     if (!unit || !project) return;
@@ -132,7 +140,7 @@ export default function UnitDetail() {
   const dueStr = fmt(due);
 
   return (
-    <View style={[styles.container, { backgroundColor: UNIT_BG }]}>
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
       {/* Header */}
       <View style={[styles.header, { paddingTop: topPad + 8, backgroundColor: colors.primary }]}>
         <View style={styles.headerTop}>
@@ -140,13 +148,21 @@ export default function UnitDetail() {
             <ArrowLeft size={22} color="#fff" />
           </TouchableOpacity>
           <Text style={styles.headerTitle} numberOfLines={1}>{unit.title}</Text>
-          <TouchableOpacity
-            onPress={handleExportPdf}
-            style={styles.backBtn}
-            disabled={exporting}
-          >
-            <FileText size={20} color={exporting ? "rgba(255,255,255,0.3)" : "#fff"} />
-          </TouchableOpacity>
+          <View style={{ flexDirection: "row", gap: 4 }}>
+            <TouchableOpacity onPress={() => setShowEditUnit(true)} style={styles.backBtn}>
+              <Pencil size={18} color="#fff" />
+            </TouchableOpacity>
+            <TouchableOpacity onPress={() => setPendingDeleteUnit(true)} style={styles.backBtn}>
+              <Trash2 size={18} color="rgba(255,255,255,0.7)" />
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={handleExportPdf}
+              style={styles.backBtn}
+              disabled={exporting}
+            >
+              <FileText size={20} color={exporting ? "rgba(255,255,255,0.3)" : "#fff"} />
+            </TouchableOpacity>
+          </View>
         </View>
         {project && (
           <Text style={styles.projectLabel}>{project.name}</Text>
@@ -285,6 +301,21 @@ export default function UnitDetail() {
         unitId={unit.id}
         editPayment={editPayment}
         onClose={() => { setShowPaymentModal(false); setEditPayment(undefined); }}
+      />
+
+      <AddUnitModal
+        visible={showEditUnit}
+        projectId={unit.projectId}
+        editUnit={unit}
+        onClose={() => setShowEditUnit(false)}
+      />
+
+      <PinConfirmModal
+        visible={pendingDeleteUnit}
+        title="Delete Unit"
+        message={`This will permanently remove unit "${unit.title}" and all its payment history. PIN verification required.`}
+        onConfirm={handleConfirmedDeleteUnit}
+        onCancel={() => setPendingDeleteUnit(false)}
       />
 
       <PinConfirmModal

@@ -178,12 +178,13 @@ export default function AddExpenseModal({ visible, projectId, editExpense, onClo
           </View>
           <View style={styles.field}>
             <Text style={[styles.label, { color: colors.mutedForeground }]}>Category</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20, paddingHorizontal: 20 }}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 }} contentContainerStyle={{ paddingHorizontal: 20, paddingRight: 40 }}>
               <View style={{ flexDirection: "row", gap: 8 }}>
                 {CATEGORIES.map((cat) => (
                   <TouchableOpacity
                     key={cat}
                     onPress={() => setCategory(cat)}
+                    activeOpacity={0.7}
                     style={[
                       styles.chip,
                       {
