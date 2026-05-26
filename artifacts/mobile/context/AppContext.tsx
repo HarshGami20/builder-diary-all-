@@ -571,12 +571,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             existingMap.set(item.id, item);
             added++;
           } else {
-            // Only overwrite when both have timestamps and incoming is strictly newer.
-            // If either timestamp is missing we cannot determine recency — keep local (safe fallback).
+            // LWW policy:
+            //  - incoming has updatedAt, local doesn't → incoming is newer (overwrite)
+            //  - both have updatedAt → overwrite only if incoming >= existing
+            //  - incoming has no updatedAt → cannot determine recency, keep local
             const incomingNewer =
-              !!existing.updatedAt &&
               !!item.updatedAt &&
-              item.updatedAt >= existing.updatedAt;
+              (!existing.updatedAt || item.updatedAt >= existing.updatedAt);
             if (incomingNewer) {
               existingMap.set(item.id, item);
               updated++;
@@ -593,9 +594,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       } else {
         // Apply same LWW policy to the project record itself
         const incomingProjectNewer =
-          !!existingProject.updatedAt &&
           !!payload.project.updatedAt &&
-          payload.project.updatedAt >= existingProject.updatedAt;
+          (!existingProject.updatedAt || payload.project.updatedAt >= existingProject.updatedAt);
         nextProjects = incomingProjectNewer
           ? projects.map((p) => (p.id === payload.project.id ? payload.project : p))
           : projects;
