@@ -17,6 +17,7 @@ import {
 import DateField from "@/components/DateField";
 import { KeyboardAwareScrollViewCompat } from "@/components/KeyboardAwareScrollViewCompat";
 import { useApp } from "@/context/AppContext";
+import { useLicense } from "@/context/LicenseContext";
 import { useColors } from "@/hooks/useColors";
 import type { Expense } from "@/types";
 import { isoToday } from "@/utils/date";
@@ -42,7 +43,8 @@ interface Props {
 
 export default function AddExpenseModal({ visible, projectId, editExpense, onClose }: Props) {
   const colors = useColors();
-  const { addExpense, updateExpense } = useApp();
+  const { addExpense, updateExpense, expenses } = useApp();
+  const { isLicensed, freeLimits } = useLicense();
   const [expTitle, setExpTitle] = useState("");
   const [category, setCategory] = useState("Materials");
   const [date, setDate] = useState(isoToday());
@@ -110,6 +112,14 @@ export default function AddExpenseModal({ visible, projectId, editExpense, onClo
 
   async function handleSave() {
     if (!expTitle.trim() || !amount) return;
+    if (!isEditing && !isLicensed && expenses.length >= freeLimits.expenses) {
+      Alert.alert(
+        "Free Limit Reached",
+        `Free version allows ${freeLimits.expenses} expenses total. Activate a license key in Settings to add unlimited expenses.`,
+        [{ text: "OK" }]
+      );
+      return;
+    }
     setSaving(true);
     try {
       const payload = {

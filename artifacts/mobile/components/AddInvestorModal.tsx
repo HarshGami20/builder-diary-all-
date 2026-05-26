@@ -2,6 +2,7 @@ import { CircleCheck, ImagePlus } from "lucide-react-native";
 import * as ImagePicker from "expo-image-picker";
 import React, { useEffect, useState } from "react";
 import {
+  Alert,
   Modal,
   Platform,
   StyleSheet,
@@ -13,6 +14,7 @@ import {
 import DateField from "@/components/DateField";
 import { KeyboardAwareScrollViewCompat } from "@/components/KeyboardAwareScrollViewCompat";
 import { useApp } from "@/context/AppContext";
+import { useLicense } from "@/context/LicenseContext";
 import { useColors } from "@/hooks/useColors";
 import type { Investor } from "@/types";
 import { isoToday } from "@/utils/date";
@@ -27,7 +29,8 @@ interface Props {
 
 export default function AddInvestorModal({ visible, projectId, editInvestor, onClose }: Props) {
   const colors = useColors();
-  const { addInvestor, updateInvestor } = useApp();
+  const { addInvestor, updateInvestor, investors } = useApp();
+  const { isLicensed, freeLimits } = useLicense();
   const [name, setName] = useState("");
   const [amount, setAmount] = useState("");
   const [date, setDate] = useState(isoToday());
@@ -67,6 +70,14 @@ export default function AddInvestorModal({ visible, projectId, editInvestor, onC
 
   async function handleSave() {
     if (!name.trim() || !amount) return;
+    if (!isEditing && !isLicensed && investors.length >= freeLimits.investors) {
+      Alert.alert(
+        "Free Limit Reached",
+        `Free version allows ${freeLimits.investors} investors total. Activate a license key in Settings to add unlimited investors.`,
+        [{ text: "OK" }]
+      );
+      return;
+    }
     setSaving(true);
     try {
       if (isEditing && editInvestor) {

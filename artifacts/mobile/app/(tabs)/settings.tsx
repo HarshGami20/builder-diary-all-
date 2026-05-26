@@ -3,8 +3,10 @@ import {
   ChevronRight,
   Clock,
   Download,
+  KeyRound,
   Lock,
   LogOut,
+  ShieldCheck,
   Upload,
   X,
 } from "lucide-react-native";
@@ -12,11 +14,14 @@ import type { LucideIcon } from "lucide-react-native";
 import { useRouter } from "expo-router";
 import React, { useState } from "react";
 import {
+  ActivityIndicator,
   Alert,
+  Modal,
   Platform,
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
@@ -24,6 +29,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import PinPad from "@/components/PinPad";
 import { useApp } from "@/context/AppContext";
 import { useAuth } from "@/context/AuthContext";
+import { useLicense } from "@/context/LicenseContext";
 import { useColors } from "@/hooks/useColors";
 import { exportBackup, pickAndReadBackup } from "@/utils/backup";
 
@@ -35,10 +41,15 @@ export default function Settings() {
   const router = useRouter();
   const { logout, verifyPin, resetPin } = useAuth();
   const { exportData, importData } = useApp();
+  const { isLicensed, licenseData, activating, freeLimits, activateLicense } = useLicense();
   const [pinStep, setPinStep] = useState<PinStep>("idle");
   const [newPinTemp, setNewPinTemp] = useState("");
   const [pinError, setPinError] = useState("");
   const [busy, setBusy] = useState<"export" | "import" | null>(null);
+
+  const [showLicenseModal, setShowLicenseModal] = useState(false);
+  const [licenseKeyInput, setLicenseKeyInput] = useState("");
+  const [phoneInput, setPhoneInput] = useState("");
 
   const topPad = Platform.OS === "web" ? Math.max(insets.top, 67) : insets.top;
 
@@ -129,6 +140,22 @@ export default function Settings() {
     }
   }
 
+  async function handleActivateLicense() {
+    if (!licenseKeyInput.trim() || !phoneInput.trim()) {
+      Alert.alert("Missing fields", "Please enter both the license key and your phone number.");
+      return;
+    }
+    const result = await activateLicense(licenseKeyInput, phoneInput);
+    if (result.success) {
+      setShowLicenseModal(false);
+      setLicenseKeyInput("");
+      setPhoneInput("");
+      Alert.alert("Activated!", result.message);
+    } else {
+      Alert.alert("Activation Failed", result.message);
+    }
+  }
+
   if (pinStep !== "idle") {
     const titles: Record<Exclude<PinStep, "idle">, string> = {
       current: "Enter Current PIN",
@@ -169,6 +196,43 @@ export default function Settings() {
       </View>
 
       <ScrollView contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 24 + (Platform.OS === "web" ? 34 : 0) }]}>
+
+        <Text style={[styles.sectionTitle, { color: colors.mutedForeground }]}>LICENSE</Text>
+        <View style={[styles.section, { backgroundColor: colors.card, borderColor: colors.border }]}>
+          {isLicensed && licenseData ? (
+            <View style={styles.licenseRow}>
+              <View style={[styles.settingIcon, { backgroundColor: "#F0FFF4" }]}>
+                <ShieldCheck size={18} color="#16A34A" />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={[styles.licensedLabel, { color: "#16A34A" }]}>Licensed — All limits removed</Text>
+                <Text style={[styles.licenseDetail, { color: colors.mutedForeground }]}>
+                  Key: {licenseData.licenseKey}
+                </Text>
+                <Text style={[styles.licenseDetail, { color: colors.mutedForeground }]}>
+                  Phone: {licenseData.phoneNo}
+                </Text>
+              </View>
+            </View>
+          ) : (
+            <>
+              <View style={styles.freeRow}>
+                <Text style={[styles.freeTitle, { color: colors.foreground }]}>Free Version Limits</Text>
+                <Text style={[styles.freeDetail, { color: colors.mutedForeground }]}>
+                  {freeLimits.projects} project · {freeLimits.units} units · {freeLimits.expenses} expenses · {freeLimits.investors} investors
+                </Text>
+              </View>
+              <View style={[styles.divider, { backgroundColor: colors.border }]} />
+              <SettingRow
+                Icon={KeyRound}
+                label="Activate License Key"
+                onPress={() => setShowLicenseModal(true)}
+                colors={colors}
+              />
+            </>
+          )}
+        </View>
+
         <Text style={[styles.sectionTitle, { color: colors.mutedForeground }]}>SECURITY</Text>
         <View style={[styles.section, { backgroundColor: colors.card, borderColor: colors.border }]}>
           <SettingRow
@@ -228,6 +292,67 @@ export default function Settings() {
           All data is stored locally on this device. No data is sent to any server.
         </Text>
       </ScrollView>
+
+      <Modal
+        visible={showLicenseModal}
+        animationType="slide"
+        presentationStyle="pageSheet"
+        onRequestClose={() => setShowLicenseModal(false)}
+      >
+        <View style={{ flex: 1, backgroundColor: colors.background }}>
+          <View style={[styles.modalHeader, { borderBottomColor: colors.border, backgroundColor: colors.card }]}>
+            <TouchableOpacity onPress={() => { setShowLicenseModal(false); setLicenseKeyInput(""); setPhoneInput(""); }} style={styles.cancelPinBtn}>
+              <Text style={[styles.cancelText, { color: colors.mutedForeground }]}>Cancel</Text>
+            </TouchableOpacity>
+            <Text style={[styles.modalTitle, { color: colors.foreground }]}>Activate License</Text>
+            <View style={{ width: 64 }} />
+          </View>
+
+          <ScrollView contentContainerStyle={styles.modalBody} keyboardShouldPersistTaps="handled">
+            <View style={[styles.modalIconWrap, { backgroundColor: "#EFF6FF" }]}>
+              <KeyRound size={36} color={colors.primary} />
+            </View>
+            <Text style={[styles.modalDesc, { color: colors.mutedForeground }]}>
+              Enter your license key and registered phone number to unlock unlimited projects, units, expenses, and investors.
+            </Text>
+
+            <Text style={[styles.fieldLabel, { color: colors.mutedForeground }]}>License Key</Text>
+            <TextInput
+              style={[styles.fieldInput, { color: colors.foreground, backgroundColor: colors.input, borderColor: colors.border }]}
+              value={licenseKeyInput}
+              onChangeText={(t) => setLicenseKeyInput(t.toUpperCase())}
+              placeholder="e.g. L5SZ4XIQ8GR0"
+              placeholderTextColor={colors.mutedForeground}
+              autoCapitalize="characters"
+              autoCorrect={false}
+            />
+
+            <Text style={[styles.fieldLabel, { color: colors.mutedForeground }]}>Phone Number</Text>
+            <TextInput
+              style={[styles.fieldInput, { color: colors.foreground, backgroundColor: colors.input, borderColor: colors.border }]}
+              value={phoneInput}
+              onChangeText={setPhoneInput}
+              placeholder="e.g. 9876543210"
+              placeholderTextColor={colors.mutedForeground}
+              keyboardType="phone-pad"
+              autoCorrect={false}
+            />
+
+            <TouchableOpacity
+              style={[styles.activateBtn, { backgroundColor: colors.primary, opacity: activating ? 0.7 : 1 }]}
+              onPress={handleActivateLicense}
+              disabled={activating}
+              activeOpacity={0.8}
+            >
+              {activating ? (
+                <ActivityIndicator color="#fff" size="small" />
+              ) : (
+                <Text style={styles.activateBtnText}>Activate</Text>
+              )}
+            </TouchableOpacity>
+          </ScrollView>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -283,6 +408,50 @@ const styles = StyleSheet.create({
   infoValue: { fontSize: 15, fontFamily: "Inter_500Medium" },
   note: { fontSize: 12, fontFamily: "Inter_400Regular", textAlign: "center", lineHeight: 18, marginTop: 24 },
   pinHeader: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 20 },
-  cancelPinBtn: { width: 36, height: 36, alignItems: "center", justifyContent: "center" },
+  cancelPinBtn: { width: 64, height: 36, alignItems: "flex-start", justifyContent: "center" },
   pinTitle: { fontSize: 20, fontFamily: "Inter_600SemiBold" },
+  licenseRow: { flexDirection: "row", alignItems: "flex-start", padding: 14, gap: 12 },
+  licensedLabel: { fontSize: 14, fontFamily: "Inter_600SemiBold", marginBottom: 2 },
+  licenseDetail: { fontSize: 12, fontFamily: "Inter_400Regular", marginTop: 1 },
+  freeRow: { padding: 14 },
+  freeTitle: { fontSize: 14, fontFamily: "Inter_600SemiBold", marginBottom: 4 },
+  freeDetail: { fontSize: 13, fontFamily: "Inter_400Regular" },
+  modalHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    borderBottomWidth: 1,
+  },
+  cancelText: { fontSize: 16, fontFamily: "Inter_400Regular" },
+  modalTitle: { fontSize: 17, fontFamily: "Inter_600SemiBold" },
+  modalBody: { padding: 24, alignItems: "stretch" },
+  modalIconWrap: {
+    alignSelf: "center",
+    width: 72,
+    height: 72,
+    borderRadius: 20,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 16,
+  },
+  modalDesc: { fontSize: 14, fontFamily: "Inter_400Regular", textAlign: "center", lineHeight: 20, marginBottom: 28 },
+  fieldLabel: { fontSize: 13, fontFamily: "Inter_500Medium", marginBottom: 8 },
+  fieldInput: {
+    borderWidth: 1,
+    borderRadius: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    fontSize: 16,
+    fontFamily: "Inter_400Regular",
+    marginBottom: 20,
+  },
+  activateBtn: {
+    borderRadius: 12,
+    paddingVertical: 14,
+    alignItems: "center",
+    marginTop: 8,
+  },
+  activateBtnText: { fontSize: 16, fontFamily: "Inter_600SemiBold", color: "#fff" },
 });

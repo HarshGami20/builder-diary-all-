@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import {
+  Alert,
   Modal,
   Platform,
   StyleSheet,
@@ -11,6 +12,7 @@ import {
 import DateField from "@/components/DateField";
 import { KeyboardAwareScrollViewCompat } from "@/components/KeyboardAwareScrollViewCompat";
 import { useApp } from "@/context/AppContext";
+import { useLicense } from "@/context/LicenseContext";
 import { useColors } from "@/hooks/useColors";
 import { isoToday } from "@/utils/date";
 
@@ -22,7 +24,8 @@ interface Props {
 
 export default function AddProjectModal({ visible, onClose, onCreated }: Props) {
   const colors = useColors();
-  const { addProject } = useApp();
+  const { addProject, projects } = useApp();
+  const { isLicensed, freeLimits } = useLicense();
   const [name, setName] = useState("");
   const [numUnits, setNumUnits] = useState("");
   const [location, setLocation] = useState("");
@@ -38,6 +41,14 @@ export default function AddProjectModal({ visible, onClose, onCreated }: Props) 
 
   async function handleSave() {
     if (!name.trim() || !numUnits || !location.trim()) return;
+    if (!isLicensed && projects.length >= freeLimits.projects) {
+      Alert.alert(
+        "Free Limit Reached",
+        `Free version allows ${freeLimits.projects} project. Activate a license key in Settings to add unlimited projects.`,
+        [{ text: "OK" }]
+      );
+      return;
+    }
     setSaving(true);
     try {
       const p = await addProject({

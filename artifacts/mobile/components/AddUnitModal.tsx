@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import {
+  Alert,
   Modal,
   Platform,
   StyleSheet,
@@ -10,6 +11,7 @@ import {
 } from "react-native";
 import { KeyboardAwareScrollViewCompat } from "@/components/KeyboardAwareScrollViewCompat";
 import { useApp } from "@/context/AppContext";
+import { useLicense } from "@/context/LicenseContext";
 import { useColors } from "@/hooks/useColors";
 import type { Unit, UnitStatus } from "@/types";
 import { amountInWords, isValidPhone } from "@/utils/numberToWords";
@@ -23,7 +25,8 @@ interface Props {
 
 export default function AddUnitModal({ visible, projectId, editUnit, onClose }: Props) {
   const colors = useColors();
-  const { addUnit, updateUnit } = useApp();
+  const { addUnit, updateUnit, units } = useApp();
+  const { isLicensed, freeLimits } = useLicense();
   const [title, setTitle] = useState("");
   const [price, setPrice] = useState("");
   const [status, setStatus] = useState<UnitStatus>("unsold");
@@ -59,6 +62,14 @@ export default function AddUnitModal({ visible, projectId, editUnit, onClose }: 
   async function handleSave() {
     if (!title.trim()) return;
     if (!phoneOk) return;
+    if (!isEditing && !isLicensed && units.length >= freeLimits.units) {
+      Alert.alert(
+        "Free Limit Reached",
+        `Free version allows ${freeLimits.units} units total. Activate a license key in Settings to add unlimited units.`,
+        [{ text: "OK" }]
+      );
+      return;
+    }
     setSaving(true);
     try {
       const payload = {
