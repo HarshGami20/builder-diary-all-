@@ -147,6 +147,9 @@ const translations = {
     infoLicenseDesc: "For each device you will need to buy a license. To buy a license, please contact:",
     contactNumber: "+91 99046 43000",
 
+    // Modal — AddProject (edit)
+    editProject: "Edit Project",
+
     // Modal — AddUnit
     editUnit: "Edit Unit",
     unitTitleLabel: "Unit Title",
@@ -340,6 +343,9 @@ const translations = {
     infoLicenseTitle: "लाइसेंस — प्रति डिवाइस",
     infoLicenseDesc: "प्रत्येक डिवाइस के लिए आपको लाइसेंस खरीदना होगा। लाइसेंस खरीदने के लिए कृपया संपर्क करें:",
     contactNumber: "+91 99046 43000",
+
+    // Modal — AddProject (edit)
+    editProject: "प्रोजेक्ट संपादित करें",
 
     // Modal — AddUnit
     editUnit: "यूनिट संपादित करें",
@@ -572,6 +578,7 @@ const translations = {
     attachPaymentProof: "ચુકવણી પ્રૂફ ફોટો ઉમેરો",
 
     // Modal — AddInvestor
+    editProject: "પ્રોજેક્ટ ફેરફાર",
     editInvestor: "રોકાણકાર ફેરફાર",
     investorNameLabel: "રોકાણકારનું નામ",
     amountInvestedLabel: "રોકાણ રકમ (₹)",

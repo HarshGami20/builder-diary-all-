@@ -359,8 +359,8 @@ const styles = StyleSheet.create({
   header: { paddingHorizontal: 20, paddingBottom: 16 },
   headerTop: { flexDirection: "row", alignItems: "center", gap: 12, paddingBottom: 4 },
   backBtn: { width: 36, height: 36, alignItems: "center", justifyContent: "center" },
-  headerTitle: { flex: 1, fontSize: 18, fontFamily: "Inter_700Bold", color: "#fff", textAlign: "center" },
-  projectLabel: { fontSize: 13, color: "rgba(255,255,255,0.7)", fontFamily: "Inter_400Regular", textAlign: "center", marginBottom: 12 },
+  headerTitle: { flex: 1, fontSize: 18, fontFamily: "Inter_700Bold", color: "#fff", textAlign: "left" },
+  projectLabel: { fontSize: 13, color: "rgba(255,255,255,0.7)", fontFamily: "Inter_400Regular", textAlign: "left", paddingLeft: 48, marginBottom: 12 },
   customerBox: {
     backgroundColor: "rgba(255,255,255,0.1)",
     borderRadius: 10,

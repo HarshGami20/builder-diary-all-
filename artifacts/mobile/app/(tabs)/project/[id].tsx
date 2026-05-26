@@ -36,6 +36,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import AddExpenseModal from "@/components/AddExpenseModal";
 import { useLanguage } from "@/context/LanguageContext";
 import AddInvestorModal from "@/components/AddInvestorModal";
+import AddProjectModal from "@/components/AddProjectModal";
 import AddUnitModal from "@/components/AddUnitModal";
 import AttachmentViewer from "@/components/AttachmentViewer";
 import EmptyState from "@/components/EmptyState";
@@ -87,6 +88,7 @@ export default function ProjectDetail() {
   const [showAddUnit, setShowAddUnit] = useState(false);
   const [showAddExpense, setShowAddExpense] = useState(false);
   const [showAddInvestor, setShowAddInvestor] = useState(false);
+  const [showEditProject, setShowEditProject] = useState(false);
   const [editUnit, setEditUnit] = useState<Unit | undefined>();
   const [editExpense, setEditExpense] = useState<Expense | undefined>();
   const [editInvestor, setEditInvestor] = useState<Investor | undefined>();
@@ -214,6 +216,9 @@ export default function ProjectDetail() {
           </TouchableOpacity>
           <Text style={styles.headerTitle} numberOfLines={1}>{project.name}</Text>
           <View style={{ flexDirection: "row", gap: 4 }}>
+            <TouchableOpacity onPress={() => setShowEditProject(true)} style={styles.backBtn}>
+              <Pencil size={19} color="#fff" />
+            </TouchableOpacity>
             <TouchableOpacity onPress={handleExportPdf} style={styles.backBtn} disabled={exporting}>
               <FileText size={20} color={exporting ? "rgba(255,255,255,0.3)" : "#fff"} />
             </TouchableOpacity>
@@ -420,6 +425,13 @@ export default function ProjectDetail() {
         projectId={project.id}
         editInvestor={editInvestor}
         onClose={() => { setShowAddInvestor(false); setEditInvestor(undefined); }}
+      />
+
+      <AddProjectModal
+        visible={showEditProject}
+        editProject={project}
+        onClose={() => setShowEditProject(false)}
+        onUpdated={() => setShowEditProject(false)}
       />
 
       <TypeDeleteConfirmModal
@@ -730,8 +742,8 @@ const styles = StyleSheet.create({
   header: { paddingHorizontal: 20, paddingBottom: 0 },
   headerTop: { flexDirection: "row", alignItems: "center", gap: 8, paddingBottom: 6 },
   backBtn: { width: 36, height: 36, alignItems: "center", justifyContent: "center" },
-  headerTitle: { flex: 1, fontSize: 18, fontFamily: "Inter_700Bold", color: "#fff", textAlign: "center" },
-  headerMeta: { flexDirection: "row", alignItems: "center", gap: 4, paddingBottom: 14 },
+  headerTitle: { flex: 1, fontSize: 18, fontFamily: "Inter_700Bold", color: "#fff", textAlign: "left" },
+  headerMeta: { flexDirection: "row", alignItems: "center", gap: 4, paddingBottom: 14, paddingLeft: 44 },
   headerMetaText: { fontSize: 13, color: "rgba(255,255,255,0.7)", fontFamily: "Inter_400Regular" },
   headerMetaDot: { color: "rgba(255,255,255,0.5)", marginHorizontal: 2 },
   summaryScroll: { marginHorizontal: -20, paddingLeft: 20 },

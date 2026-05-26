@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Alert,
   Modal,
@@ -15,24 +15,40 @@ import { useApp } from "@/context/AppContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { useLicense } from "@/context/LicenseContext";
 import { useColors } from "@/hooks/useColors";
+import type { Project } from "@/types";
 import { isoToday } from "@/utils/date";
 
 interface Props {
   visible: boolean;
   onClose: () => void;
-  onCreated: (id: string) => void;
+  onCreated?: (id: string) => void;
+  onUpdated?: () => void;
+  editProject?: Project;
 }
 
-export default function AddProjectModal({ visible, onClose, onCreated }: Props) {
+export default function AddProjectModal({ visible, onClose, onCreated, onUpdated, editProject }: Props) {
   const colors = useColors();
   const { t } = useLanguage();
-  const { addProject, projects } = useApp();
+  const { addProject, updateProject, projects } = useApp();
   const { isLicensed, freeLimits } = useLicense();
   const [name, setName] = useState("");
   const [numUnits, setNumUnits] = useState("");
   const [location, setLocation] = useState("");
   const [startDate, setStartDate] = useState(isoToday());
   const [saving, setSaving] = useState(false);
+
+  const isEditing = !!editProject;
+
+  useEffect(() => {
+    if (visible && editProject) {
+      setName(editProject.name);
+      setNumUnits(String(editProject.numUnits));
+      setLocation(editProject.location);
+      setStartDate(editProject.startDate);
+    } else if (!visible) {
+      reset();
+    }
+  }, [visible, editProject]);
 
   function reset() {
     setName("");
@@ -43,9 +59,9 @@ export default function AddProjectModal({ visible, onClose, onCreated }: Props) 
 
   async function handleSave() {
     if (!name.trim() || !numUnits || !location.trim()) return;
-    if (!isLicensed && projects.length >= freeLimits.projects) {
+    if (!isEditing && !isLicensed && projects.length >= freeLimits.projects) {
       Alert.alert(
-        "Free Limit Reached",
+        t("freeLimitReached"),
         `Free version allows ${freeLimits.projects} project. Activate a license key in Settings to add unlimited projects.`,
         [{ text: "OK" }]
       );
@@ -53,14 +69,25 @@ export default function AddProjectModal({ visible, onClose, onCreated }: Props) 
     }
     setSaving(true);
     try {
-      const p = await addProject({
-        name: name.trim(),
-        numUnits: parseInt(numUnits, 10) || 0,
-        location: location.trim(),
-        startDate,
-      });
-      reset();
-      onCreated(p.id);
+      if (isEditing) {
+        await updateProject(editProject.id, {
+          name: name.trim(),
+          numUnits: parseInt(numUnits, 10) || 0,
+          location: location.trim(),
+          startDate,
+        });
+        onUpdated?.();
+        onClose();
+      } else {
+        const p = await addProject({
+          name: name.trim(),
+          numUnits: parseInt(numUnits, 10) || 0,
+          location: location.trim(),
+          startDate,
+        });
+        reset();
+        onCreated?.(p.id);
+      }
     } finally {
       setSaving(false);
     }
@@ -75,7 +102,9 @@ export default function AddProjectModal({ visible, onClose, onCreated }: Props) 
           <TouchableOpacity onPress={() => { reset(); onClose(); }} style={styles.cancelBtn}>
             <Text style={[styles.cancel, { color: colors.mutedForeground }]}>{t("cancel")}</Text>
           </TouchableOpacity>
-          <Text style={[styles.title, { color: colors.foreground }]}>{t("newProjectTitle")}</Text>
+          <Text style={[styles.title, { color: colors.foreground }]}>
+            {isEditing ? t("editProject") : t("newProjectTitle")}
+          </Text>
           <TouchableOpacity
             onPress={handleSave}
             disabled={!valid || saving}

@@ -65,6 +65,7 @@ interface AppContextType {
   activity: ActivityLog[];
   loading: boolean;
   addProject: (data: Omit<Project, "id" | "createdAt">) => Promise<Project>;
+  updateProject: (id: string, data: Partial<Omit<Project, "id" | "createdAt">>) => Promise<void>;
   deleteProject: (id: string) => Promise<void>;
   addUnit: (data: Omit<Unit, "id">) => Promise<Unit>;
   updateUnit: (id: string, data: Partial<Omit<Unit, "id" | "projectId">>) => Promise<void>;
@@ -152,6 +153,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     await persist(KEYS.PROJECTS, next);
     await logActivity("create", "project", `Created project "${item.name}"`);
     return item;
+  }
+
+  async function updateProject(id: string, data: Partial<Omit<Project, "id" | "createdAt">>) {
+    const next = projects.map((p) => (p.id === id ? { ...p, ...data } : p));
+    setProjects(next);
+    await persist(KEYS.PROJECTS, next);
+    await logActivity("edit", "project", `Updated project "${next.find((p) => p.id === id)?.name}"`);
   }
 
   async function deleteProject(id: string) {
@@ -505,6 +513,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         activity,
         loading,
         addProject,
+        updateProject,
         deleteProject,
         addUnit,
         updateUnit,
