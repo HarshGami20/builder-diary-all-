@@ -1,7 +1,31 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
+import { Platform } from "react-native";
 import * as SecureStore from "expo-secure-store";
 
 const PIN_KEY = "realestate_app_pin";
+
+const store = {
+  async get(key: string): Promise<string | null> {
+    if (Platform.OS === "web") {
+      return localStorage.getItem(key);
+    }
+    return SecureStore.getItemAsync(key);
+  },
+  async set(key: string, value: string): Promise<void> {
+    if (Platform.OS === "web") {
+      localStorage.setItem(key, value);
+      return;
+    }
+    await SecureStore.setItemAsync(key, value);
+  },
+  async remove(key: string): Promise<void> {
+    if (Platform.OS === "web") {
+      localStorage.removeItem(key);
+      return;
+    }
+    await SecureStore.deleteItemAsync(key);
+  },
+};
 
 interface AuthContextType {
   isAuthenticated: boolean;
@@ -20,19 +44,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [hasPin, setHasPin] = useState<boolean | null>(null);
 
   useEffect(() => {
-    SecureStore.getItemAsync(PIN_KEY)
+    store.get(PIN_KEY)
       .then((pin) => setHasPin(pin !== null))
       .catch(() => setHasPin(false));
   }, []);
 
   async function setupPin(pin: string) {
-    await SecureStore.setItemAsync(PIN_KEY, pin);
+    await store.set(PIN_KEY, pin);
     setHasPin(true);
     setIsAuthenticated(true);
   }
 
   async function login(pin: string): Promise<boolean> {
-    const stored = await SecureStore.getItemAsync(PIN_KEY);
+    const stored = await store.get(PIN_KEY);
     if (stored === pin) {
       setIsAuthenticated(true);
       return true;
@@ -45,12 +69,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }
 
   async function verifyPin(pin: string): Promise<boolean> {
-    const stored = await SecureStore.getItemAsync(PIN_KEY);
+    const stored = await store.get(PIN_KEY);
     return stored === pin;
   }
 
   async function resetPin(newPin: string): Promise<void> {
-    await SecureStore.setItemAsync(PIN_KEY, newPin);
+    await store.set(PIN_KEY, newPin);
   }
 
   return (
