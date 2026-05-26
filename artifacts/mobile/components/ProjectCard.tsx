@@ -3,6 +3,7 @@ import React from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import type { Project } from "@/types";
 import { useApp } from "@/context/AppContext";
+import { useLanguage } from "@/context/LanguageContext";
 import { useColors } from "@/hooks/useColors";
 
 interface ProjectCardProps {
@@ -16,6 +17,7 @@ function fmt(n: number) {
 
 export default function ProjectCard({ project, onPress }: ProjectCardProps) {
   const colors = useColors();
+  const { t } = useLanguage();
   const { getProjectUnits, getSoldCount, getProjectReceived } = useApp();
   const sold = getSoldCount(project.id);
   const received = getProjectReceived(project.id);
@@ -26,7 +28,6 @@ export default function ProjectCard({ project, onPress }: ProjectCardProps) {
       onPress={onPress}
       activeOpacity={0.8}
     >
-      <View style={[styles.accent, { backgroundColor: colors.primary }]} />
       <View style={styles.body}>
         <View style={styles.row}>
           <Text style={[styles.name, { color: colors.foreground }]} numberOfLines={1}>
@@ -43,12 +44,12 @@ export default function ProjectCard({ project, onPress }: ProjectCardProps) {
         <View style={styles.statsRow}>
           <View style={[styles.badge, { backgroundColor: colors.secondary }]}>
             <Text style={[styles.badgeText, { color: colors.primary }]}>
-              {sold} / {project.numUnits} Sold
+              {sold} / {project.numUnits} {t("soldLabel")}
             </Text>
           </View>
           <View style={[styles.badge, { backgroundColor: colors.muted }]}>
             <Text style={[styles.badgeText, { color: colors.mutedForeground }]}>
-              {project.numUnits} Units
+              {project.numUnits} {t("units")}
             </Text>
           </View>
           {received > 0 ? (
@@ -76,7 +77,6 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
     elevation: 2,
   },
-  accent: { width: 5 },
   body: { flex: 1, padding: 16, gap: 8 },
   row: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   name: { fontSize: 17, fontFamily: "Inter_600SemiBold", flex: 1 },

@@ -12,6 +12,7 @@ import {
 import DateField from "@/components/DateField";
 import { KeyboardAwareScrollViewCompat } from "@/components/KeyboardAwareScrollViewCompat";
 import { useApp } from "@/context/AppContext";
+import { useLanguage } from "@/context/LanguageContext";
 import { useLicense } from "@/context/LicenseContext";
 import { useColors } from "@/hooks/useColors";
 import { isoToday } from "@/utils/date";
@@ -24,6 +25,7 @@ interface Props {
 
 export default function AddProjectModal({ visible, onClose, onCreated }: Props) {
   const colors = useColors();
+  const { t } = useLanguage();
   const { addProject, projects } = useApp();
   const { isLicensed, freeLimits } = useLicense();
   const [name, setName] = useState("");
@@ -71,16 +73,16 @@ export default function AddProjectModal({ visible, onClose, onCreated }: Props) 
       <View style={{ flex: 1, backgroundColor: colors.background }}>
         <View style={[styles.header, { borderBottomColor: colors.border, backgroundColor: colors.card }]}>
           <TouchableOpacity onPress={() => { reset(); onClose(); }} style={styles.cancelBtn}>
-            <Text style={[styles.cancel, { color: colors.mutedForeground }]}>Cancel</Text>
+            <Text style={[styles.cancel, { color: colors.mutedForeground }]}>{t("cancel")}</Text>
           </TouchableOpacity>
-          <Text style={[styles.title, { color: colors.foreground }]}>New Project</Text>
+          <Text style={[styles.title, { color: colors.foreground }]}>{t("newProjectTitle")}</Text>
           <TouchableOpacity
             onPress={handleSave}
             disabled={!valid || saving}
             style={[styles.saveBtn, { backgroundColor: valid ? colors.primary : colors.muted }]}
           >
             <Text style={[styles.saveText, { color: valid ? colors.primaryForeground : colors.mutedForeground }]}>
-              {saving ? "Saving..." : "Save"}
+              {saving ? t("saving") : t("save")}
             </Text>
           </TouchableOpacity>
         </View>
@@ -89,7 +91,7 @@ export default function AddProjectModal({ visible, onClose, onCreated }: Props) 
           contentContainerStyle={styles.form}
           bottomOffset={24}
         >
-          <Field label="Project Name" colors={colors}>
+          <Field label={t("projectNameLabel")} colors={colors}>
             <TextInput
               style={[styles.input, { color: colors.foreground, backgroundColor: colors.input, borderColor: colors.border }]}
               value={name}
@@ -98,7 +100,7 @@ export default function AddProjectModal({ visible, onClose, onCreated }: Props) 
               placeholderTextColor={colors.mutedForeground}
             />
           </Field>
-          <Field label="Number of Units" colors={colors}>
+          <Field label={t("numberOfUnitsLabel")} colors={colors}>
             <TextInput
               style={[styles.input, { color: colors.foreground, backgroundColor: colors.input, borderColor: colors.border }]}
               value={numUnits}
@@ -108,7 +110,7 @@ export default function AddProjectModal({ visible, onClose, onCreated }: Props) 
               keyboardType="number-pad"
             />
           </Field>
-          <Field label="Location" colors={colors}>
+          <Field label={t("locationLabel")} colors={colors}>
             <TextInput
               style={[styles.input, { color: colors.foreground, backgroundColor: colors.input, borderColor: colors.border }]}
               value={location}
@@ -117,7 +119,7 @@ export default function AddProjectModal({ visible, onClose, onCreated }: Props) 
               placeholderTextColor={colors.mutedForeground}
             />
           </Field>
-          <DateField label="Start Date" value={startDate} onChange={setStartDate} />
+          <DateField label={t("startDateLabel")} value={startDate} onChange={setStartDate} />
         </KeyboardAwareScrollViewCompat>
       </View>
     </Modal>

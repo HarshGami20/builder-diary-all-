@@ -33,6 +33,7 @@ import AttachmentViewer from "@/components/AttachmentViewer";
 import EmptyState from "@/components/EmptyState";
 import PinConfirmModal from "@/components/PinConfirmModal";
 import { useApp } from "@/context/AppContext";
+import { useLanguage } from "@/context/LanguageContext";
 import { useColors } from "@/hooks/useColors";
 import type { Payment } from "@/types";
 import { isoToDDMMYYYY } from "@/utils/date";
@@ -52,6 +53,7 @@ function shrinkSize(value: string, base: number, threshold: number = 10): number
 export default function UnitDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const colors = useColors();
+  const { t } = useLanguage();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const {
@@ -212,7 +214,7 @@ export default function UnitDetail() {
             <Text style={styles.progressLabel}>{Math.round(progress * 100)}% received</Text>
             {isSold && (
               <View style={[styles.soldBadge, { backgroundColor: "#4ade80" }]}>
-                <Text style={styles.soldText}>SOLD</Text>
+                <Text style={styles.soldText}>{t("sold")}</Text>
               </View>
             )}
           </View>
@@ -220,11 +222,11 @@ export default function UnitDetail() {
 
         {/* Stats */}
         <View style={styles.statsRow}>
-          <StatItem label="Price" value={priceStr} color="#fff" />
+          <StatItem label={t("price")} value={priceStr} color="#fff" />
           <View style={styles.statDivider} />
-          <StatItem label="Received" value={receivedStr} color="#4ade80" />
+          <StatItem label={t("received")} value={receivedStr} color="#4ade80" />
           <View style={styles.statDivider} />
-          <StatItem label="Due" value={dueStr} color={due > 0 ? "#fca5a5" : "#4ade80"} />
+          <StatItem label={t("due")} value={dueStr} color={due > 0 ? "#fca5a5" : "#4ade80"} />
         </View>
       </View>
 
@@ -239,13 +241,13 @@ export default function UnitDetail() {
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={
           <View style={styles.listHeader}>
-            <Text style={[styles.listHeading, { color: colors.foreground }]}>Payment History</Text>
+            <Text style={[styles.listHeading, { color: colors.foreground }]}>{t("paymentHistory")}</Text>
             <TouchableOpacity
               onPress={openAddPayment}
               style={[styles.addPayBtn, { backgroundColor: colors.success }]}
             >
               <Plus size={16} color="#fff" />
-              <Text style={[styles.addPayBtnText, { color: "#fff" }]}>Record Payment</Text>
+              <Text style={[styles.addPayBtnText, { color: "#fff" }]}>{t("recordPayment")}</Text>
             </TouchableOpacity>
           </View>
         }
@@ -291,7 +293,7 @@ export default function UnitDetail() {
         )}
         ListEmptyComponent={
           <View style={{ marginTop: 32 }}>
-            <EmptyState icon={DollarSign} title="No payments yet" subtitle="Tap 'Record Payment' to add one" />
+            <EmptyState icon={DollarSign} title={t("noPaymentsYet")} subtitle={t("tapToRecordPayment")} />
           </View>
         }
       />
@@ -312,7 +314,7 @@ export default function UnitDetail() {
 
       <PinConfirmModal
         visible={pendingDeleteUnit}
-        title="Delete Unit"
+        title={t("deleteUnit")}
         message={`This will permanently remove unit "${unit.title}" and all its payment history. PIN verification required.`}
         onConfirm={handleConfirmedDeleteUnit}
         onCancel={() => setPendingDeleteUnit(false)}
@@ -320,7 +322,7 @@ export default function UnitDetail() {
 
       <PinConfirmModal
         visible={!!pendingDeleteId}
-        title="Delete Payment"
+        title={t("deletePayment")}
         message="This payment record will be permanently removed. PIN verification is required."
         onConfirm={handleConfirmedDelete}
         onCancel={() => setPendingDeleteId(null)}

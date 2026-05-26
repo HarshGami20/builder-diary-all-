@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react";
 import { Modal, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import PinPad from "@/components/PinPad";
 import { useAuth } from "@/context/AuthContext";
+import { useLanguage } from "@/context/LanguageContext";
 import { useColors } from "@/hooks/useColors";
 
 interface Props {
@@ -18,11 +19,12 @@ export default function PinConfirmModal({
   visible,
   title,
   message,
-  confirmLabel = "Delete",
+  confirmLabel,
   onConfirm,
   onCancel,
 }: Props) {
   const colors = useColors();
+  const { t } = useLanguage();
   const { verifyPin } = useAuth();
   const [step, setStep] = useState<"confirm" | "pin">("confirm");
   const [error, setError] = useState("");
@@ -37,7 +39,7 @@ export default function PinConfirmModal({
   async function handlePin(pin: string) {
     const ok = await verifyPin(pin);
     if (!ok) {
-      setError("Incorrect PIN");
+      setError(t("incorrectPin"));
       setTimeout(() => setError(""), 1500);
       return;
     }
@@ -58,7 +60,7 @@ export default function PinConfirmModal({
           </View>
           <Text style={[styles.title, { color: colors.foreground }]}>{title}</Text>
           <Text style={[styles.message, { color: colors.mutedForeground }]}>
-            {step === "confirm" ? message : "Enter your PIN to confirm."}
+            {step === "confirm" ? message : t("enterPinToConfirm")}
           </Text>
 
           {step === "confirm" ? (
@@ -67,13 +69,13 @@ export default function PinConfirmModal({
                 onPress={onCancel}
                 style={[styles.btn, { backgroundColor: colors.muted }]}
               >
-                <Text style={[styles.btnText, { color: colors.foreground }]}>Cancel</Text>
+                <Text style={[styles.btnText, { color: colors.foreground }]}>{t("cancel")}</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={() => setStep("pin")}
                 style={[styles.btn, { backgroundColor: colors.destructive }]}
               >
-                <Text style={[styles.btnText, { color: "#fff" }]}>{confirmLabel}</Text>
+                <Text style={[styles.btnText, { color: "#fff" }]}>{confirmLabel ?? t("delete")}</Text>
               </TouchableOpacity>
             </View>
           ) : (
@@ -81,7 +83,7 @@ export default function PinConfirmModal({
               <PinPad onComplete={handlePin} error={error} />
               <TouchableOpacity onPress={onCancel} style={styles.cancelLink}>
                 <Text style={[styles.cancelLinkText, { color: colors.mutedForeground }]}>
-                  Cancel
+                  {t("cancel")}
                 </Text>
               </TouchableOpacity>
             </>

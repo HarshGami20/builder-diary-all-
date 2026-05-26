@@ -6,6 +6,7 @@ import {
   House,
   LayoutGrid,
   MapPin,
+  Pencil,
   Plus,
   Search,
   Trash2,
@@ -33,6 +34,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import AddExpenseModal from "@/components/AddExpenseModal";
+import { useLanguage } from "@/context/LanguageContext";
 import AddInvestorModal from "@/components/AddInvestorModal";
 import AddUnitModal from "@/components/AddUnitModal";
 import AttachmentViewer from "@/components/AttachmentViewer";
@@ -61,6 +63,7 @@ function shrinkSize(value: string, base: number, threshold: number = 10): number
 export default function ProjectDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const colors = useColors();
+  const { t } = useLanguage();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const {
@@ -194,9 +197,9 @@ export default function ProjectDetail() {
   }
 
   const TABS: { key: Tab; label: string; Icon: LucideIcon }[] = [
-    { key: "units", label: "Units", Icon: LayoutGrid },
-    { key: "expenses", label: "Expenses", Icon: TrendingDown },
-    { key: "investors", label: "Investors", Icon: Users },
+    { key: "units", label: t("units"), Icon: LayoutGrid },
+    { key: "expenses", label: t("expenses"), Icon: TrendingDown },
+    { key: "investors", label: t("investors"), Icon: Users },
   ];
 
   const topPad = Platform.OS === "web" ? Math.max(insets.top, 67) : insets.top;
@@ -223,19 +226,19 @@ export default function ProjectDetail() {
           <MapPin size={13} color="rgba(255,255,255,0.7)" />
           <Text style={styles.headerMetaText}>{project.location}</Text>
           <Text style={styles.headerMetaDot}>·</Text>
-          <Text style={styles.headerMetaText}>Started {isoToDDMMYYYY(project.startDate)}</Text>
+          <Text style={styles.headerMetaText}>{t("started")} {isoToDDMMYYYY(project.startDate)}</Text>
         </View>
 
         {/* Summary Cards */}
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.summaryScroll}>
           <View style={styles.summaryRow}>
-            <SummaryCard label="Received" value={fmt(received)} color="#4ade80" />
-            <SummaryCard label="Balance Due" value={fmt(due)} color="#fca5a5" />
-            <SummaryCard label="Total Expense" value={fmt(expenseTotal)} color="#fdba74" />
-            <SummaryCard label="Investment" value={fmt(investmentTotal)} color="#93c5fd" />
+            <SummaryCard label={t("received")} value={fmt(received)} color="#4ade80" />
+            <SummaryCard label={t("balanceDue")} value={fmt(due)} color="#fca5a5" />
+            <SummaryCard label={t("totalExpense")} value={fmt(expenseTotal)} color="#fdba74" />
+            <SummaryCard label={t("investment")} value={fmt(investmentTotal)} color="#93c5fd" />
             <SummaryCard
-              label={`${sold}/${project.numUnits} Sold`}
-              value={`${project.numUnits} Units`}
+              label={`${sold}/${project.numUnits} ${t("soldLabel")}`}
+              value={`${project.numUnits} ${t("units")}`}
               color="rgba(255,255,255,0.85)"
             />
           </View>
@@ -277,8 +280,8 @@ export default function ProjectDetail() {
             <View style={{ marginTop: 48 }}>
               <EmptyState
                 icon={LayoutGrid}
-                title={allUnits.length === 0 ? "No units yet" : "No matching units"}
-                subtitle={allUnits.length === 0 ? "Add units to track payments" : "Try a different search or filter"}
+                title={allUnits.length === 0 ? t("noUnitsYet") : t("noMatchingUnits")}
+                subtitle={allUnits.length === 0 ? t("addUnitsToTrack") : t("tryDifferentFilter")}
               />
             </View>
           }
@@ -289,12 +292,12 @@ export default function ProjectDetail() {
                 style={[styles.addRowBtn, { backgroundColor: colors.primary }]}
               >
                 <Plus size={18} color="#fff" />
-                <Text style={[styles.addRowBtnText, { color: "#fff" }]}>Add Unit</Text>
+                <Text style={[styles.addRowBtnText, { color: "#fff" }]}>{t("addUnit")}</Text>
               </TouchableOpacity>
               <SearchBar
                 value={unitSearch}
                 onChangeText={setUnitSearch}
-                placeholder="Search by title, customer, ref…"
+                placeholder={t("searchByUnitRef")}
                 colors={colors}
               />
               <FilterChips
@@ -335,8 +338,8 @@ export default function ProjectDetail() {
             <View style={{ marginTop: 48 }}>
               <EmptyState
                 icon={TrendingDown}
-                title={allExpenses.length === 0 ? "No expenses yet" : "No matching expenses"}
-                subtitle={allExpenses.length === 0 ? "Track project expenses here" : "Try a different search"}
+                title={allExpenses.length === 0 ? t("noExpensesYet") : t("noMatchingExpenses")}
+                subtitle={allExpenses.length === 0 ? t("trackProjectExpenses") : t("tryDifferentSearch")}
               />
             </View>
           }
@@ -347,12 +350,12 @@ export default function ProjectDetail() {
                 style={[styles.addRowBtn, { backgroundColor: colors.primary }]}
               >
                 <Plus size={18} color="#fff" />
-                <Text style={[styles.addRowBtnText, { color: "#fff" }]}>Add Expense</Text>
+                <Text style={[styles.addRowBtnText, { color: "#fff" }]}>{t("addExpense")}</Text>
               </TouchableOpacity>
               <SearchBar
                 value={expenseSearch}
                 onChangeText={setExpenseSearch}
-                placeholder="Search by title, category, note…"
+                placeholder={t("searchByExpense")}
                 colors={colors}
               />
             </View>
@@ -379,14 +382,14 @@ export default function ProjectDetail() {
               onOpenAttachment={() => item.proofUri && setViewAttachment(item.proofUri)}
             />
           )}
-          ListEmptyComponent={<View style={{ marginTop: 48 }}><EmptyState icon={Users} title="No investors yet" subtitle="Track investor funds here" /></View>}
+          ListEmptyComponent={<View style={{ marginTop: 48 }}><EmptyState icon={Users} title={t("noInvestorsYet")} subtitle={t("addInvestorsToTrack")} /></View>}
           ListHeaderComponent={
             <TouchableOpacity
               onPress={() => { setEditInvestor(undefined); setShowAddInvestor(true); }}
               style={[styles.addRowBtn, { backgroundColor: colors.primary }]}
             >
               <Plus size={18} color="#fff" />
-              <Text style={[styles.addRowBtnText, { color: "#fff" }]}>Add Investor</Text>
+              <Text style={[styles.addRowBtnText, { color: "#fff" }]}>{t("addInvestor")}</Text>
             </TouchableOpacity>
           }
           scrollEnabled={!!investors.length}
@@ -421,7 +424,7 @@ export default function ProjectDetail() {
 
       <TypeDeleteConfirmModal
         visible={showDeleteProject}
-        title="Delete Project"
+        title={t("deleteProject")}
         message={`This will permanently remove project "${project.name}" along with all ${allUnits.length} units, ${allExpenses.length} expenses and ${allInvestors.length} investor entries.`}
         onConfirm={handleConfirmedDeleteProject}
         onCancel={() => setShowDeleteProject(false)}

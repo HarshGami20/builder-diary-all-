@@ -1,10 +1,12 @@
 import {
   ArrowLeft,
   Check,
+  ChevronDown,
   ChevronRight,
   Clock,
   Download,
   Globe,
+  Info,
   KeyRound,
   Lock,
   LogOut,
@@ -55,6 +57,7 @@ export default function Settings() {
   const [showLicenseModal, setShowLicenseModal] = useState(false);
   const [licenseKeyInput, setLicenseKeyInput] = useState("");
   const [phoneInput, setPhoneInput] = useState("");
+  const [showLangPicker, setShowLangPicker] = useState(false);
 
   const topPad = Platform.OS === "web" ? Math.max(insets.top, 67) : insets.top;
 
@@ -90,9 +93,9 @@ export default function Settings() {
   }
 
   function handleLogout() {
-    Alert.alert("Lock App", "Lock the app and return to PIN screen?", [
-      { text: "Cancel", style: "cancel" },
-      { text: "Lock", onPress: () => { logout(); router.replace("/pin-login"); } },
+    Alert.alert(t("lockApp"), t("lockAppMessage"), [
+      { text: t("cancel"), style: "cancel" },
+      { text: t("lockApp"), onPress: () => { logout(); router.replace("/pin-login"); } },
     ]);
   }
 
@@ -163,9 +166,9 @@ export default function Settings() {
 
   if (pinStep !== "idle") {
     const titles: Record<Exclude<PinStep, "idle">, string> = {
-      current: "Enter Current PIN",
-      new: "Enter New PIN",
-      confirm: "Confirm New PIN",
+      current: t("enterCurrentPin"),
+      new: t("enterNewPin"),
+      confirm: t("confirmNewPin"),
     };
     const handlers: Record<Exclude<PinStep, "idle">, (pin: string) => void> = {
       current: handleCurrentPin,
@@ -195,40 +198,14 @@ export default function Settings() {
           <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
             <ArrowLeft size={22} color={colors.primary} />
           </TouchableOpacity>
-          <Text style={[styles.headerTitle, { color: colors.foreground }]}>Settings</Text>
+          <Text style={[styles.headerTitle, { color: colors.foreground }]}>{t("settingsTitle")}</Text>
           <View style={{ width: 36 }} />
         </View>
       </View>
 
       <ScrollView contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 24 + (Platform.OS === "web" ? 34 : 0) }]}>
 
-        <Text style={[styles.sectionTitle, { color: colors.mutedForeground }]}>LANGUAGE</Text>
-        <View style={[styles.section, { backgroundColor: colors.card, borderColor: colors.border }]}>
-          {(["en", "hi", "gu"] as Language[]).map((lang, idx, arr) => (
-            <React.Fragment key={lang}>
-              <TouchableOpacity
-                onPress={() => setLanguage(lang)}
-                style={styles.settingRow}
-                activeOpacity={0.7}
-              >
-                <View style={[styles.settingIcon, { backgroundColor: language === lang ? colors.secondary : colors.muted }]}>
-                  <Globe size={18} color={language === lang ? colors.primary : colors.mutedForeground} />
-                </View>
-                <Text style={[styles.settingLabel, { color: colors.foreground, flex: 1 }]}>
-                  {lang === "en" ? t("english") : lang === "hi" ? t("hindi") : t("gujarati")}
-                </Text>
-                {language === lang && (
-                  <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" }}>
-                    <Check size={13} color="#fff" />
-                  </View>
-                )}
-              </TouchableOpacity>
-              {idx < arr.length - 1 && <View style={[styles.divider, { backgroundColor: colors.border }]} />}
-            </React.Fragment>
-          ))}
-        </View>
-
-        <Text style={[styles.sectionTitle, { color: colors.mutedForeground }]}>LICENSE</Text>
+        <Text style={[styles.sectionTitle, { color: colors.mutedForeground }]}>{t("licenseSection")}</Text>
         <View style={[styles.section, { backgroundColor: colors.card, borderColor: colors.border }]}>
           {isLicensed && licenseData ? (
             <View style={styles.licenseRow}>
@@ -236,7 +213,7 @@ export default function Settings() {
                 <ShieldCheck size={18} color="#16A34A" />
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={[styles.licensedLabel, { color: "#16A34A" }]}>Licensed — All limits removed</Text>
+                <Text style={[styles.licensedLabel, { color: "#16A34A" }]}>{t("licensedAllLimitsRemoved")}</Text>
                 <Text style={[styles.licenseDetail, { color: colors.mutedForeground }]}>
                   Key: {licenseData.licenseKey}
                 </Text>
@@ -248,7 +225,7 @@ export default function Settings() {
           ) : (
             <>
               <View style={styles.freeRow}>
-                <Text style={[styles.freeTitle, { color: colors.foreground }]}>Free Version Limits</Text>
+                <Text style={[styles.freeTitle, { color: colors.foreground }]}>{t("freeVersionLimits")}</Text>
                 <Text style={[styles.freeDetail, { color: colors.mutedForeground }]}>
                   {freeLimits.projects} project · {freeLimits.units} units · {freeLimits.expenses} expenses · {freeLimits.investors} investors
                 </Text>
@@ -256,7 +233,7 @@ export default function Settings() {
               <View style={[styles.divider, { backgroundColor: colors.border }]} />
               <SettingRow
                 Icon={KeyRound}
-                label="Activate License Key"
+                label={t("activateLicenseKey")}
                 onPress={() => setShowLicenseModal(true)}
                 colors={colors}
               />
@@ -264,64 +241,109 @@ export default function Settings() {
           )}
         </View>
 
-        <Text style={[styles.sectionTitle, { color: colors.mutedForeground }]}>SECURITY</Text>
+        <Text style={[styles.sectionTitle, { color: colors.mutedForeground }]}>{t("securitySection")}</Text>
         <View style={[styles.section, { backgroundColor: colors.card, borderColor: colors.border }]}>
           <SettingRow
             Icon={Lock}
-            label="Change PIN"
+            label={t("changePin")}
             onPress={() => setPinStep("current")}
             colors={colors}
           />
           <View style={[styles.divider, { backgroundColor: colors.border }]} />
           <SettingRow
             Icon={LogOut}
-            label="Lock App"
+            label={t("lockApp")}
             onPress={handleLogout}
             colors={colors}
             danger
           />
         </View>
 
-        <Text style={[styles.sectionTitle, { color: colors.mutedForeground }]}>DATA</Text>
+        <Text style={[styles.sectionTitle, { color: colors.mutedForeground }]}>{t("dataSection")}</Text>
         <View style={[styles.section, { backgroundColor: colors.card, borderColor: colors.border }]}>
           <SettingRow
             Icon={Download}
-            label={busy === "export" ? "Exporting..." : "Export Database"}
+            label={busy === "export" ? t("exporting") : t("exportDatabase")}
             onPress={handleExport}
             colors={colors}
           />
           <View style={[styles.divider, { backgroundColor: colors.border }]} />
           <SettingRow
             Icon={Upload}
-            label={busy === "import" ? "Importing..." : "Import Database"}
+            label={busy === "import" ? t("importing") : t("importDatabase")}
             onPress={handleImport}
             colors={colors}
           />
           <View style={[styles.divider, { backgroundColor: colors.border }]} />
           <SettingRow
             Icon={Clock}
-            label="Activity Log"
+            label={t("activityLog")}
             onPress={() => router.push("/activity-log")}
             colors={colors}
           />
         </View>
 
-        <Text style={[styles.sectionTitle, { color: colors.mutedForeground }]}>APP INFO</Text>
+        <Text style={[styles.sectionTitle, { color: colors.mutedForeground }]}>{t("languageSection")}</Text>
         <View style={[styles.section, { backgroundColor: colors.card, borderColor: colors.border }]}>
+          <TouchableOpacity
+            onPress={() => setShowLangPicker(!showLangPicker)}
+            style={styles.settingRow}
+            activeOpacity={0.7}
+          >
+            <View style={[styles.settingIcon, { backgroundColor: colors.secondary }]}>
+              <Globe size={18} color={colors.primary} />
+            </View>
+            <Text style={[styles.settingLabel, { color: colors.foreground, flex: 1 }]}>
+              {language === "en" ? t("english") : language === "hi" ? t("hindi") : t("gujarati")}
+            </Text>
+            <ChevronDown
+              size={18}
+              color={colors.mutedForeground}
+              style={showLangPicker ? { transform: [{ rotate: "180deg" }] } : undefined}
+            />
+          </TouchableOpacity>
+          {showLangPicker && (
+            <>
+              <View style={[styles.divider, { backgroundColor: colors.border }]} />
+              {(["en", "hi", "gu"] as Language[]).map((lang, idx, arr) => (
+                <React.Fragment key={lang}>
+                  <TouchableOpacity
+                    onPress={() => { setLanguage(lang); setShowLangPicker(false); }}
+                    style={[styles.settingRow, { backgroundColor: language === lang ? colors.secondary : "transparent" }]}
+                    activeOpacity={0.7}
+                  >
+                    <View style={{ width: 32, marginLeft: 8 }} />
+                    <Text style={[styles.settingLabel, { color: language === lang ? colors.primary : colors.foreground, flex: 1 }]}>
+                      {lang === "en" ? t("english") : lang === "hi" ? t("hindi") : t("gujarati")}
+                    </Text>
+                    {language === lang && <Check size={16} color={colors.primary} />}
+                  </TouchableOpacity>
+                  {idx < arr.length - 1 && <View style={[styles.divider, { backgroundColor: colors.border }]} />}
+                </React.Fragment>
+              ))}
+            </>
+          )}
+        </View>
+
+        <Text style={[styles.sectionTitle, { color: colors.mutedForeground }]}>{t("appInfoSection")}</Text>
+        <View style={[styles.section, { backgroundColor: colors.card, borderColor: colors.border }]}>
+          <SettingRow
+            Icon={Info}
+            label={t("infoPage")}
+            onPress={() => router.push("/info")}
+            colors={colors}
+          />
+          <View style={[styles.divider, { backgroundColor: colors.border }]} />
           <View style={styles.infoRow}>
-            <Text style={[styles.infoLabel, { color: colors.mutedForeground }]}>Version</Text>
+            <Text style={[styles.infoLabel, { color: colors.mutedForeground }]}>{t("versionLabel")}</Text>
             <Text style={[styles.infoValue, { color: colors.foreground }]}>1.0.0</Text>
           </View>
           <View style={[styles.divider, { backgroundColor: colors.border }]} />
           <View style={styles.infoRow}>
-            <Text style={[styles.infoLabel, { color: colors.mutedForeground }]}>Storage</Text>
-            <Text style={[styles.infoValue, { color: colors.foreground }]}>Local only</Text>
+            <Text style={[styles.infoLabel, { color: colors.mutedForeground }]}>{t("storageLabel")}</Text>
+            <Text style={[styles.infoValue, { color: colors.foreground }]}>{t("localOnly")}</Text>
           </View>
         </View>
-
-        <Text style={[styles.note, { color: colors.mutedForeground }]}>
-          All data is stored locally on this device. No data is sent to any server.
-        </Text>
       </ScrollView>
 
       <Modal
@@ -333,9 +355,9 @@ export default function Settings() {
         <View style={{ flex: 1, backgroundColor: colors.background }}>
           <View style={[styles.modalHeader, { borderBottomColor: colors.border, backgroundColor: colors.card }]}>
             <TouchableOpacity onPress={() => { setShowLicenseModal(false); setLicenseKeyInput(""); setPhoneInput(""); }} style={styles.cancelPinBtn}>
-              <Text style={[styles.cancelText, { color: colors.mutedForeground }]}>Cancel</Text>
+              <Text style={[styles.cancelText, { color: colors.mutedForeground }]}>{t("cancel")}</Text>
             </TouchableOpacity>
-            <Text style={[styles.modalTitle, { color: colors.foreground }]}>Activate License</Text>
+            <Text style={[styles.modalTitle, { color: colors.foreground }]}>{t("activateLicense")}</Text>
             <View style={{ width: 64 }} />
           </View>
 
@@ -378,7 +400,7 @@ export default function Settings() {
               {activating ? (
                 <ActivityIndicator color="#fff" size="small" />
               ) : (
-                <Text style={styles.activateBtnText}>Activate</Text>
+                <Text style={styles.activateBtnText}>{t("activateLicense")}</Text>
               )}
             </TouchableOpacity>
           </ScrollView>

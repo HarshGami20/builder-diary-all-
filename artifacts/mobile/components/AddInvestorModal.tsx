@@ -14,6 +14,7 @@ import {
 import DateField from "@/components/DateField";
 import { KeyboardAwareScrollViewCompat } from "@/components/KeyboardAwareScrollViewCompat";
 import { useApp } from "@/context/AppContext";
+import { useLanguage } from "@/context/LanguageContext";
 import { useLicense } from "@/context/LicenseContext";
 import { useColors } from "@/hooks/useColors";
 import type { Investor } from "@/types";
@@ -29,6 +30,7 @@ interface Props {
 
 export default function AddInvestorModal({ visible, projectId, editInvestor, onClose }: Props) {
   const colors = useColors();
+  const { t } = useLanguage();
   const { addInvestor, updateInvestor, investors } = useApp();
   const { isLicensed, freeLimits } = useLicense();
   const [name, setName] = useState("");
@@ -111,16 +113,16 @@ export default function AddInvestorModal({ visible, projectId, editInvestor, onC
       <View style={{ flex: 1, backgroundColor: colors.background }}>
         <View style={[styles.header, { borderBottomColor: colors.border, backgroundColor: colors.card }]}>
           <TouchableOpacity onPress={onClose} style={styles.cancelBtn}>
-            <Text style={[styles.cancel, { color: colors.mutedForeground }]}>Cancel</Text>
+            <Text style={[styles.cancel, { color: colors.mutedForeground }]}>{t("cancel")}</Text>
           </TouchableOpacity>
-          <Text style={[styles.title, { color: colors.foreground }]}>{isEditing ? "Edit Investor" : "Add Investor"}</Text>
+          <Text style={[styles.title, { color: colors.foreground }]}>{isEditing ? t("editInvestor") : t("addInvestor")}</Text>
           <TouchableOpacity
             onPress={handleSave}
             disabled={!valid || saving}
             style={[styles.saveBtn, { backgroundColor: valid ? colors.primary : colors.muted }]}
           >
             <Text style={[styles.saveText, { color: valid ? colors.primaryForeground : colors.mutedForeground }]}>
-              {saving ? "..." : isEditing ? "Save" : "Add"}
+              {saving ? "..." : isEditing ? t("save") : t("add")}
             </Text>
           </TouchableOpacity>
         </View>
@@ -130,7 +132,7 @@ export default function AddInvestorModal({ visible, projectId, editInvestor, onC
           bottomOffset={24}
         >
           <View style={styles.field}>
-            <Text style={[styles.label, { color: colors.mutedForeground }]}>Investor Name</Text>
+            <Text style={[styles.label, { color: colors.mutedForeground }]}>{t("investorNameLabel")}</Text>
             <TextInput
               style={[styles.input, { color: colors.foreground, backgroundColor: colors.input, borderColor: colors.border }]}
               value={name}
@@ -140,7 +142,7 @@ export default function AddInvestorModal({ visible, projectId, editInvestor, onC
             />
           </View>
           <View style={styles.field}>
-            <Text style={[styles.label, { color: colors.mutedForeground }]}>Amount Invested (₹)</Text>
+            <Text style={[styles.label, { color: colors.mutedForeground }]}>{t("amountInvestedLabel")}</Text>
             <TextInput
               style={[styles.input, { color: colors.foreground, backgroundColor: colors.input, borderColor: colors.border }]}
               value={amount}
@@ -157,7 +159,7 @@ export default function AddInvestorModal({ visible, projectId, editInvestor, onC
           </View>
           <DateField label="Date" value={date} onChange={setDate} />
           <View style={styles.field}>
-            <Text style={[styles.label, { color: colors.mutedForeground }]}>Note (optional)</Text>
+            <Text style={[styles.label, { color: colors.mutedForeground }]}>{t("noteLabel")}</Text>
             <TextInput
               style={[styles.input, styles.textarea, { color: colors.foreground, backgroundColor: colors.input, borderColor: colors.border }]}
               value={note}
@@ -174,7 +176,7 @@ export default function AddInvestorModal({ visible, projectId, editInvestor, onC
           >
             {proofUri ? <CircleCheck size={18} color={colors.success} /> : <ImagePlus size={18} color={colors.mutedForeground} />}
             <Text style={[styles.attachText, { color: proofUri ? colors.success : colors.mutedForeground }]}>
-              {proofUri ? "Proof attached" : "Attach proof photo"}
+              {proofUri ? t("proofAttached") : t("attachProofPhoto")}
             </Text>
           </TouchableOpacity>
         </KeyboardAwareScrollViewCompat>

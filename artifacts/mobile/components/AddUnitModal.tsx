@@ -11,6 +11,7 @@ import {
 } from "react-native";
 import { KeyboardAwareScrollViewCompat } from "@/components/KeyboardAwareScrollViewCompat";
 import { useApp } from "@/context/AppContext";
+import { useLanguage } from "@/context/LanguageContext";
 import { useLicense } from "@/context/LicenseContext";
 import { useColors } from "@/hooks/useColors";
 import type { Unit, UnitStatus } from "@/types";
@@ -25,6 +26,7 @@ interface Props {
 
 export default function AddUnitModal({ visible, projectId, editUnit, onClose }: Props) {
   const colors = useColors();
+  const { t } = useLanguage();
   const { addUnit, updateUnit, units } = useApp();
   const { isLicensed, freeLimits } = useLicense();
   const [title, setTitle] = useState("");
@@ -64,7 +66,7 @@ export default function AddUnitModal({ visible, projectId, editUnit, onClose }: 
     if (!phoneOk) return;
     if (!isEditing && !isLicensed && units.length >= freeLimits.units) {
       Alert.alert(
-        "Free Limit Reached",
+        t("freeLimitReached"),
         `Free version allows ${freeLimits.units} units total. Activate a license key in Settings to add unlimited units.`,
         [{ text: "OK" }]
       );
@@ -98,16 +100,16 @@ export default function AddUnitModal({ visible, projectId, editUnit, onClose }: 
       <View style={{ flex: 1, backgroundColor: colors.background }}>
         <View style={[styles.header, { borderBottomColor: colors.border, backgroundColor: colors.card }]}>
           <TouchableOpacity onPress={onClose} style={styles.cancelBtn}>
-            <Text style={[styles.cancel, { color: colors.mutedForeground }]}>Cancel</Text>
+            <Text style={[styles.cancel, { color: colors.mutedForeground }]}>{t("cancel")}</Text>
           </TouchableOpacity>
-          <Text style={[styles.title, { color: colors.foreground }]}>{isEditing ? "Edit Unit" : "Add Unit"}</Text>
+          <Text style={[styles.title, { color: colors.foreground }]}>{isEditing ? t("editUnit") : t("addUnit")}</Text>
           <TouchableOpacity
             onPress={handleSave}
             disabled={!valid || saving}
             style={[styles.saveBtn, { backgroundColor: valid ? colors.primary : colors.muted }]}
           >
             <Text style={[styles.saveText, { color: valid ? colors.primaryForeground : colors.mutedForeground }]}>
-              {saving ? "..." : isEditing ? "Save" : "Add"}
+              {saving ? "..." : isEditing ? t("save") : t("add")}
             </Text>
           </TouchableOpacity>
         </View>
@@ -117,7 +119,7 @@ export default function AddUnitModal({ visible, projectId, editUnit, onClose }: 
           bottomOffset={24}
         >
           <View style={styles.field}>
-            <Text style={[styles.label, { color: colors.mutedForeground }]}>Unit Title</Text>
+            <Text style={[styles.label, { color: colors.mutedForeground }]}>{t("unitTitleLabel")}</Text>
             <TextInput
               style={[styles.input, { color: colors.foreground, backgroundColor: colors.input, borderColor: colors.border }]}
               value={title}
@@ -127,7 +129,7 @@ export default function AddUnitModal({ visible, projectId, editUnit, onClose }: 
             />
           </View>
           <View style={styles.field}>
-            <Text style={[styles.label, { color: colors.mutedForeground }]}>Price (₹)</Text>
+            <Text style={[styles.label, { color: colors.mutedForeground }]}>{t("priceLabel")}</Text>
             <TextInput
               style={[styles.input, { color: colors.foreground, backgroundColor: colors.input, borderColor: colors.border }]}
               value={price}
@@ -143,7 +145,7 @@ export default function AddUnitModal({ visible, projectId, editUnit, onClose }: 
             ) : null}
           </View>
           <View style={styles.field}>
-            <Text style={[styles.label, { color: colors.mutedForeground }]}>Status</Text>
+            <Text style={[styles.label, { color: colors.mutedForeground }]}>{t("statusLabel")}</Text>
             <View style={[styles.segmented, { backgroundColor: colors.input, borderColor: colors.border }]}>
               {(["unsold", "sold"] as UnitStatus[]).map((s) => {
                 const active = status === s;
@@ -164,7 +166,7 @@ export default function AddUnitModal({ visible, projectId, editUnit, onClose }: 
                         { color: active ? "#fff" : colors.mutedForeground },
                       ]}
                     >
-                      {s === "sold" ? "Sold" : "Unsold"}
+                      {s === "sold" ? t("soldLabel2") : t("unsoldLabel2")}
                     </Text>
                   </TouchableOpacity>
                 );
@@ -172,13 +174,13 @@ export default function AddUnitModal({ visible, projectId, editUnit, onClose }: 
             </View>
           </View>
 
-          <Text style={[styles.sectionHeader, { color: colors.foreground }]}>Customer Details</Text>
+          <Text style={[styles.sectionHeader, { color: colors.foreground }]}>{t("customerDetails")}</Text>
           <Text style={[styles.sectionHint, { color: colors.mutedForeground }]}>
-            Optional — fill in if the unit is sold or reserved.
+            {t("customerDetailsHint")}
           </Text>
 
           <View style={styles.field}>
-            <Text style={[styles.label, { color: colors.mutedForeground }]}>Customer Name</Text>
+            <Text style={[styles.label, { color: colors.mutedForeground }]}>{t("customerNameLabel")}</Text>
             <TextInput
               style={[styles.input, { color: colors.foreground, backgroundColor: colors.input, borderColor: colors.border }]}
               value={customerName}
@@ -188,7 +190,7 @@ export default function AddUnitModal({ visible, projectId, editUnit, onClose }: 
             />
           </View>
           <View style={styles.field}>
-            <Text style={[styles.label, { color: colors.mutedForeground }]}>Customer Number</Text>
+            <Text style={[styles.label, { color: colors.mutedForeground }]}>{t("customerNumberLabel")}</Text>
             <TextInput
               style={[
                 styles.input,
@@ -206,12 +208,12 @@ export default function AddUnitModal({ visible, projectId, editUnit, onClose }: 
             />
             {!phoneOk ? (
               <Text style={[styles.helper, { color: colors.destructive }]}>
-                Enter a valid phone number (at least 10 digits).
+                {t("invalidPhone")}
               </Text>
             ) : null}
           </View>
           <View style={styles.field}>
-            <Text style={[styles.label, { color: colors.mutedForeground }]}>Reference (Ref)</Text>
+            <Text style={[styles.label, { color: colors.mutedForeground }]}>{t("referenceLabel")}</Text>
             <TextInput
               style={[styles.input, { color: colors.foreground, backgroundColor: colors.input, borderColor: colors.border }]}
               value={customerRef}

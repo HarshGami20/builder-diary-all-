@@ -17,6 +17,7 @@ import {
 import DateField from "@/components/DateField";
 import { KeyboardAwareScrollViewCompat } from "@/components/KeyboardAwareScrollViewCompat";
 import { useApp } from "@/context/AppContext";
+import { useLanguage } from "@/context/LanguageContext";
 import { useLicense } from "@/context/LicenseContext";
 import { useColors } from "@/hooks/useColors";
 import type { Expense } from "@/types";
@@ -43,6 +44,7 @@ interface Props {
 
 export default function AddExpenseModal({ visible, projectId, editExpense, onClose }: Props) {
   const colors = useColors();
+  const { t } = useLanguage();
   const { addExpense, updateExpense, expenses } = useApp();
   const { isLicensed, freeLimits } = useLicense();
   const [expTitle, setExpTitle] = useState("");
@@ -148,16 +150,16 @@ export default function AddExpenseModal({ visible, projectId, editExpense, onClo
       <View style={{ flex: 1, backgroundColor: colors.background }}>
         <View style={[styles.header, { borderBottomColor: colors.border, backgroundColor: colors.card }]}>
           <TouchableOpacity onPress={onClose} style={styles.cancelBtn}>
-            <Text style={[styles.cancel, { color: colors.mutedForeground }]}>Cancel</Text>
+            <Text style={[styles.cancel, { color: colors.mutedForeground }]}>{t("cancel")}</Text>
           </TouchableOpacity>
-          <Text style={[styles.title, { color: colors.foreground }]}>{isEditing ? "Edit Expense" : "Add Expense"}</Text>
+          <Text style={[styles.title, { color: colors.foreground }]}>{isEditing ? t("editExpense") : t("addExpense")}</Text>
           <TouchableOpacity
             onPress={handleSave}
             disabled={!valid || saving}
             style={[styles.saveBtn, { backgroundColor: valid ? colors.primary : colors.muted }]}
           >
             <Text style={[styles.saveText, { color: valid ? colors.primaryForeground : colors.mutedForeground }]}>
-              {saving ? "..." : isEditing ? "Save" : "Add"}
+              {saving ? "..." : isEditing ? t("save") : t("add")}
             </Text>
           </TouchableOpacity>
         </View>
@@ -167,7 +169,7 @@ export default function AddExpenseModal({ visible, projectId, editExpense, onClo
           bottomOffset={24}
         >
           <View style={styles.field}>
-            <Text style={[styles.label, { color: colors.mutedForeground }]}>Title</Text>
+            <Text style={[styles.label, { color: colors.mutedForeground }]}>{t("titleLabel")}</Text>
             <TextInput
               style={[styles.input, { color: colors.foreground, backgroundColor: colors.input, borderColor: colors.border }]}
               value={expTitle}
@@ -177,7 +179,7 @@ export default function AddExpenseModal({ visible, projectId, editExpense, onClo
             />
           </View>
           <View style={styles.field}>
-            <Text style={[styles.label, { color: colors.mutedForeground }]}>Category</Text>
+            <Text style={[styles.label, { color: colors.mutedForeground }]}>{t("categoryLabel")}</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 }} contentContainerStyle={{ paddingHorizontal: 20, paddingRight: 40 }}>
               <View style={{ flexDirection: "row", gap: 8 }}>
                 {CATEGORIES.map((cat) => (
@@ -203,7 +205,7 @@ export default function AddExpenseModal({ visible, projectId, editExpense, onClo
           </View>
           <DateField label="Date" value={date} onChange={setDate} />
           <View style={styles.field}>
-            <Text style={[styles.label, { color: colors.mutedForeground }]}>Amount (₹)</Text>
+            <Text style={[styles.label, { color: colors.mutedForeground }]}>{t("amountLabel")}</Text>
             <TextInput
               style={[styles.input, { color: colors.foreground, backgroundColor: colors.input, borderColor: colors.border }]}
               value={amount}
@@ -219,7 +221,7 @@ export default function AddExpenseModal({ visible, projectId, editExpense, onClo
             ) : null}
           </View>
           <View style={styles.field}>
-            <Text style={[styles.label, { color: colors.mutedForeground }]}>Notes (optional)</Text>
+            <Text style={[styles.label, { color: colors.mutedForeground }]}>{t("notesLabel")}</Text>
             <TextInput
               style={[styles.input, styles.textarea, { color: colors.foreground, backgroundColor: colors.input, borderColor: colors.border }]}
               value={note}
@@ -236,7 +238,7 @@ export default function AddExpenseModal({ visible, projectId, editExpense, onClo
           >
             {documentUri ? <CircleCheck size={18} color={colors.success} /> : <Paperclip size={18} color={colors.mutedForeground} />}
             <Text style={[styles.attachText, { color: documentUri ? colors.success : colors.mutedForeground }]}>
-              {documentUri ? "Document attached" : "Attach document / photo"}
+              {documentUri ? t("documentAttached") : t("attachDocument")}
             </Text>
           </TouchableOpacity>
         </KeyboardAwareScrollViewCompat>

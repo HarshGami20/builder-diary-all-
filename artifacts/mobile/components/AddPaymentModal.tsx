@@ -13,6 +13,7 @@ import {
 import DateField from "@/components/DateField";
 import { KeyboardAwareScrollViewCompat } from "@/components/KeyboardAwareScrollViewCompat";
 import { useApp } from "@/context/AppContext";
+import { useLanguage } from "@/context/LanguageContext";
 import { useColors } from "@/hooks/useColors";
 import type { Payment, PaymentMethod } from "@/types";
 import { PAYMENT_METHODS } from "@/types";
@@ -28,6 +29,7 @@ interface Props {
 
 export default function AddPaymentModal({ visible, unitId, editPayment, onClose }: Props) {
   const colors = useColors();
+  const { t } = useLanguage();
   const { addPayment, updatePayment } = useApp();
   const [amount, setAmount] = useState("");
   const [date, setDate] = useState(isoToday());
@@ -95,16 +97,16 @@ export default function AddPaymentModal({ visible, unitId, editPayment, onClose 
       <View style={{ flex: 1, backgroundColor: colors.background }}>
         <View style={[styles.header, { borderBottomColor: colors.border, backgroundColor: colors.card }]}>
           <TouchableOpacity onPress={onClose} style={styles.cancelBtn}>
-            <Text style={[styles.cancel, { color: colors.mutedForeground }]}>Cancel</Text>
+            <Text style={[styles.cancel, { color: colors.mutedForeground }]}>{t("cancel")}</Text>
           </TouchableOpacity>
-          <Text style={[styles.title, { color: colors.foreground }]}>{isEditing ? "Edit Payment" : "Record Payment"}</Text>
+          <Text style={[styles.title, { color: colors.foreground }]}>{isEditing ? t("editPayment") : t("recordPayment")}</Text>
           <TouchableOpacity
             onPress={handleSave}
             disabled={!valid || saving}
             style={[styles.saveBtn, { backgroundColor: valid ? colors.success : colors.muted }]}
           >
             <Text style={[styles.saveText, { color: valid ? colors.successForeground : colors.mutedForeground }]}>
-              {saving ? "..." : isEditing ? "Save" : "Record"}
+              {saving ? "..." : isEditing ? t("save") : t("record")}
             </Text>
           </TouchableOpacity>
         </View>
@@ -114,7 +116,7 @@ export default function AddPaymentModal({ visible, unitId, editPayment, onClose 
           bottomOffset={24}
         >
           <View style={styles.field}>
-            <Text style={[styles.label, { color: colors.mutedForeground }]}>Amount Received (₹)</Text>
+            <Text style={[styles.label, { color: colors.mutedForeground }]}>{t("amountReceivedLabel")}</Text>
             <TextInput
               style={[styles.input, { color: colors.foreground, backgroundColor: colors.input, borderColor: colors.border }]}
               value={amount}
@@ -132,7 +134,7 @@ export default function AddPaymentModal({ visible, unitId, editPayment, onClose 
           </View>
           <DateField label="Date" value={date} onChange={setDate} />
           <View style={styles.field}>
-            <Text style={[styles.label, { color: colors.mutedForeground }]}>Payment Via</Text>
+            <Text style={[styles.label, { color: colors.mutedForeground }]}>{t("paymentViaLabel")}</Text>
             <View style={[styles.segmented, { backgroundColor: colors.input, borderColor: colors.border }]}>
               {PAYMENT_METHODS.map((m) => {
                 const active = method === m;
@@ -159,7 +161,7 @@ export default function AddPaymentModal({ visible, unitId, editPayment, onClose 
             </View>
           </View>
           <View style={styles.field}>
-            <Text style={[styles.label, { color: colors.mutedForeground }]}>Note (optional)</Text>
+            <Text style={[styles.label, { color: colors.mutedForeground }]}>{t("noteLabel")}</Text>
             <TextInput
               style={[styles.input, { color: colors.foreground, backgroundColor: colors.input, borderColor: colors.border }]}
               value={note}
@@ -174,7 +176,7 @@ export default function AddPaymentModal({ visible, unitId, editPayment, onClose 
           >
             {proofUri ? <CircleCheck size={18} color={colors.success} /> : <Camera size={18} color={colors.mutedForeground} />}
             <Text style={[styles.attachText, { color: proofUri ? colors.success : colors.mutedForeground }]}>
-              {proofUri ? "Proof photo attached" : "Attach payment proof photo"}
+              {proofUri ? t("proofPhotoAttached") : t("attachPaymentProof")}
             </Text>
           </TouchableOpacity>
         </KeyboardAwareScrollViewCompat>
