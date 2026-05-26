@@ -11,6 +11,7 @@ import {
   KeyRound,
   Lock,
   LogOut,
+  QrCode,
   ShieldCheck,
   Upload,
   X,
@@ -38,6 +39,7 @@ import { useLanguage } from "@/context/LanguageContext";
 import { useLicense } from "@/context/LicenseContext";
 import { useColors } from "@/hooks/useColors";
 import type { Language } from "@/i18n/translations";
+import QRScanModal from "@/components/QRScanModal";
 import { exportBackup, pickAndReadBackup, pickAndReadProjectBackup } from "@/utils/backup";
 
 type PinStep = "idle" | "current" | "new" | "confirm";
@@ -59,6 +61,7 @@ export default function Settings() {
   const [licenseKeyInput, setLicenseKeyInput] = useState("");
   const [phoneInput, setPhoneInput] = useState("");
   const [showLangPicker, setShowLangPicker] = useState(false);
+  const [showQRScan, setShowQRScan] = useState(false);
 
   const topPad = Platform.OS === "web" ? Math.max(insets.top, 67) : insets.top;
 
@@ -174,6 +177,20 @@ export default function Settings() {
     } finally {
       setBusy(null);
     }
+  }
+
+  async function handleQRScanImport(payload: import("@/context/AppContext").ProjectExportPayload) {
+    const result = await importProject(payload);
+    const a = t("added");
+    const u = t("updated");
+    const lines = [
+      `"${payload.project.name}"`,
+      `${t("units")}: ${result.units.added} ${a}, ${result.units.updated} ${u}`,
+      `${t("payments")}: ${result.payments.added} ${a}, ${result.payments.updated} ${u}`,
+      `${t("expenses")}: ${result.expenses.added} ${a}, ${result.expenses.updated} ${u}`,
+      `${t("investors")}: ${result.investors.added} ${a}, ${result.investors.updated} ${u}`,
+    ];
+    Alert.alert(t("importProjectSuccess"), lines.join("\n"));
   }
 
   async function handleActivateLicense() {
@@ -311,6 +328,13 @@ export default function Settings() {
           />
           <View style={[styles.divider, { backgroundColor: colors.border }]} />
           <SettingRow
+            Icon={QrCode}
+            label="Scan QR to Import Project"
+            onPress={() => setShowQRScan(true)}
+            colors={colors}
+          />
+          <View style={[styles.divider, { backgroundColor: colors.border }]} />
+          <SettingRow
             Icon={Clock}
             label={t("activityLog")}
             onPress={() => router.push("/activity-log")}
@@ -380,6 +404,12 @@ export default function Settings() {
           </View>
         </View>
       </ScrollView>
+
+      <QRScanModal
+        visible={showQRScan}
+        onClose={() => setShowQRScan(false)}
+        onImport={handleQRScanImport}
+      />
 
       <Modal
         visible={showLicenseModal}
