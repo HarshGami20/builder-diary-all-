@@ -571,8 +571,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             existingMap.set(item.id, item);
             added++;
           } else {
+            // Only overwrite when both have timestamps and incoming is strictly newer.
+            // If either timestamp is missing we cannot determine recency — keep local (safe fallback).
             const incomingNewer =
-              !existing.updatedAt || !item.updatedAt || item.updatedAt >= existing.updatedAt;
+              !!existing.updatedAt &&
+              !!item.updatedAt &&
+              item.updatedAt >= existing.updatedAt;
             if (incomingNewer) {
               existingMap.set(item.id, item);
               updated++;
@@ -581,10 +585,21 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         }
         return { next: Array.from(existingMap.values()), added, updated };
       };
-      const projectExists = projects.some((p) => p.id === payload.project.id);
-      const nextProjects = projectExists
-        ? projects.map((p) => (p.id === payload.project.id ? payload.project : p))
-        : [...projects, payload.project];
+      const existingProject = projects.find((p) => p.id === payload.project.id);
+      const projectIsNew = !existingProject;
+      let nextProjects: Project[];
+      if (!existingProject) {
+        nextProjects = [...projects, payload.project];
+      } else {
+        // Apply same LWW policy to the project record itself
+        const incomingProjectNewer =
+          !!existingProject.updatedAt &&
+          !!payload.project.updatedAt &&
+          payload.project.updatedAt >= existingProject.updatedAt;
+        nextProjects = incomingProjectNewer
+          ? projects.map((p) => (p.id === payload.project.id ? payload.project : p))
+          : projects;
+      }
       const unitsRes = mergeById(units, payload.units);
       const paymentsRes = mergeById(payments, payload.payments);
       const expensesRes = mergeById(expenses, payload.expenses);
@@ -605,7 +620,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const totalUpdated = unitsRes.updated + paymentsRes.updated + expensesRes.updated + investorsRes.updated;
       await logActivity("update", "project", `Imported project "${payload.project.name}": ${totalAdded} added, ${totalUpdated} updated`);
       return {
-        projectIsNew: !projectExists,
+        projectIsNew,
         units: { added: unitsRes.added, updated: unitsRes.updated },
         payments: { added: paymentsRes.added, updated: paymentsRes.updated },
         expenses: { added: expensesRes.added, updated: expensesRes.updated },
