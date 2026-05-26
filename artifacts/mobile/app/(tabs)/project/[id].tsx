@@ -9,6 +9,7 @@ import {
   Pencil,
   Plus,
   Search,
+  Share2,
   Trash2,
   TrendingDown,
   User,
@@ -47,6 +48,7 @@ import { useColors } from "@/hooks/useColors";
 import type { Expense, Investor, Unit } from "@/types";
 import { isoToDDMMYYYY } from "@/utils/date";
 import { buildProjectPdfHtml } from "@/utils/pdf";
+import { exportProjectBackup } from "@/utils/backup";
 
 type Tab = "units" | "expenses" | "investors";
 type UnitFilter = "all" | "sold" | "unsold";
@@ -80,6 +82,7 @@ export default function ProjectDetail() {
     deleteExpense,
     deleteInvestor,
     deleteProject,
+    exportProject,
     payments,
   } = useApp();
 
@@ -93,6 +96,7 @@ export default function ProjectDetail() {
   const [editExpense, setEditExpense] = useState<Expense | undefined>();
   const [editInvestor, setEditInvestor] = useState<Investor | undefined>();
   const [exporting, setExporting] = useState(false);
+  const [sharing, setSharing] = useState(false);
   const [showDeleteProject, setShowDeleteProject] = useState(false);
   const [unitSearch, setUnitSearch] = useState("");
   const [unitFilter, setUnitFilter] = useState<UnitFilter>("all");
@@ -170,6 +174,19 @@ export default function ProjectDetail() {
     router.replace("/home");
   }
 
+  async function handleShareProject() {
+    if (!project || sharing) return;
+    setSharing(true);
+    try {
+      const payload = await exportProject(project.id);
+      await exportProjectBackup(payload, project.name);
+    } catch {
+      Alert.alert("Error", "Could not share project data.");
+    } finally {
+      setSharing(false);
+    }
+  }
+
   async function handleExportPdf() {
     if (!project) return;
     setExporting(true);
@@ -219,6 +236,9 @@ export default function ProjectDetail() {
           <View style={{ flexDirection: "row", gap: 4 }}>
             <TouchableOpacity onPress={() => setShowEditProject(true)} style={styles.backBtn}>
               <Pencil size={19} color="#fff" />
+            </TouchableOpacity>
+            <TouchableOpacity onPress={handleShareProject} style={styles.backBtn} disabled={sharing}>
+              <Share2 size={19} color={sharing ? "rgba(255,255,255,0.3)" : "#fff"} />
             </TouchableOpacity>
             <TouchableOpacity onPress={handleExportPdf} style={styles.backBtn} disabled={exporting}>
               <FileText size={20} color={exporting ? "rgba(255,255,255,0.3)" : "#fff"} />

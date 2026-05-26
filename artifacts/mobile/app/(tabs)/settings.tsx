@@ -5,6 +5,7 @@ import {
   ChevronRight,
   Clock,
   Download,
+  FileInput,
   Globe,
   Info,
   KeyRound,
@@ -37,7 +38,7 @@ import { useLanguage } from "@/context/LanguageContext";
 import { useLicense } from "@/context/LicenseContext";
 import { useColors } from "@/hooks/useColors";
 import type { Language } from "@/i18n/translations";
-import { exportBackup, pickAndReadBackup } from "@/utils/backup";
+import { exportBackup, pickAndReadBackup, pickAndReadProjectBackup } from "@/utils/backup";
 
 type PinStep = "idle" | "current" | "new" | "confirm";
 
@@ -47,12 +48,12 @@ export default function Settings() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { logout, verifyPin, resetPin } = useAuth();
-  const { exportData, importData } = useApp();
+  const { exportData, importData, importProject } = useApp();
   const { isLicensed, licenseData, activating, freeLimits, activateLicense } = useLicense();
   const [pinStep, setPinStep] = useState<PinStep>("idle");
   const [newPinTemp, setNewPinTemp] = useState("");
   const [pinError, setPinError] = useState("");
-  const [busy, setBusy] = useState<"export" | "import" | null>(null);
+  const [busy, setBusy] = useState<"export" | "import" | "importProject" | null>(null);
 
   const [showLicenseModal, setShowLicenseModal] = useState(false);
   const [licenseKeyInput, setLicenseKeyInput] = useState("");
@@ -140,6 +141,27 @@ export default function Settings() {
       Alert.alert(
         "Import complete",
         `Loaded ${payload.projects.length} projects, ${payload.units.length} units, ${payload.payments.length} payments.`
+      );
+    } catch (e) {
+      Alert.alert("Import failed", e instanceof Error ? e.message : "Unknown error");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function handleImportProject() {
+    if (busy) return;
+    setBusy("importProject");
+    try {
+      const payload = await pickAndReadProjectBackup();
+      if (!payload) {
+        setBusy(null);
+        return;
+      }
+      const { added, updated } = await importProject(payload);
+      Alert.alert(
+        "Project imported",
+        `"${payload.project.name}" synced — ${added} records added, ${updated} updated.`
       );
     } catch (e) {
       Alert.alert("Import failed", e instanceof Error ? e.message : "Unknown error");
@@ -272,6 +294,13 @@ export default function Settings() {
             Icon={Upload}
             label={busy === "import" ? t("importing") : t("importDatabase")}
             onPress={handleImport}
+            colors={colors}
+          />
+          <View style={[styles.divider, { backgroundColor: colors.border }]} />
+          <SettingRow
+            Icon={FileInput}
+            label={busy === "importProject" ? t("importingProject") : t("importProject")}
+            onPress={handleImportProject}
             colors={colors}
           />
           <View style={[styles.divider, { backgroundColor: colors.border }]} />

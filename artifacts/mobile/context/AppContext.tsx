@@ -56,6 +56,17 @@ export interface ExportPayload {
   activity: ActivityLog[];
 }
 
+export interface ProjectExportPayload {
+  version: 2;
+  type: "project";
+  exportedAt: string;
+  project: Project;
+  units: Unit[];
+  payments: Payment[];
+  expenses: Expense[];
+  investors: Investor[];
+}
+
 interface AppContextType {
   projects: Project[];
   units: Unit[];
@@ -92,6 +103,8 @@ interface AppContextType {
   getSoldCount: (projectId: string) => number;
   exportData: () => Promise<ExportPayload>;
   importData: (payload: ExportPayload, mode: "replace" | "merge") => Promise<void>;
+  exportProject: (projectId: string) => Promise<ProjectExportPayload>;
+  importProject: (payload: ProjectExportPayload) => Promise<{ added: number; updated: number }>;
   clearActivity: () => Promise<void>;
   logActivity: (action: ActivityAction, entity: ActivityEntity, description: string) => Promise<void>;
 }
@@ -497,6 +510,78 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [projects, units, payments, expenses, investors, logActivity]
   );
 
+  const exportProject = useCallback(
+    async (projectId: string): Promise<ProjectExportPayload> => {
+      const project = projects.find((p) => p.id === projectId);
+      if (!project) throw new Error("Project not found");
+      const projectUnits = units.filter((u) => u.projectId === projectId);
+      const unitIds = new Set(projectUnits.map((u) => u.id));
+      const projectPayments = payments.filter((p) => unitIds.has(p.unitId));
+      const projectExpenses = expenses.filter((e) => e.projectId === projectId);
+      const projectInvestors = investors.filter((i) => i.projectId === projectId);
+      const payload: ProjectExportPayload = {
+        version: 2,
+        type: "project",
+        exportedAt: new Date().toISOString(),
+        project,
+        units: projectUnits,
+        payments: projectPayments,
+        expenses: projectExpenses,
+        investors: projectInvestors,
+      };
+      await logActivity("create", "project", `Exported project "${project.name}"`);
+      return payload;
+    },
+    [projects, units, payments, expenses, investors, logActivity]
+  );
+
+  const importProject = useCallback(
+    async (payload: ProjectExportPayload): Promise<{ added: number; updated: number }> => {
+      if (!payload || payload.version !== 2 || payload.type !== "project") {
+        throw new Error("Invalid project sync file");
+      }
+      const mergeById = <T extends { id: string }>(
+        current: T[],
+        incoming: T[]
+      ): { next: T[]; added: number; updated: number } => {
+        const existingIds = new Set(current.map((i) => i.id));
+        const map = new Map<string, T>();
+        current.forEach((i) => map.set(i.id, i));
+        incoming.forEach((i) => map.set(i.id, i));
+        return {
+          next: Array.from(map.values()),
+          added: incoming.filter((i) => !existingIds.has(i.id)).length,
+          updated: incoming.filter((i) => existingIds.has(i.id)).length,
+        };
+      };
+      const projectExists = projects.some((p) => p.id === payload.project.id);
+      const nextProjects = projectExists
+        ? projects.map((p) => (p.id === payload.project.id ? payload.project : p))
+        : [...projects, payload.project];
+      const unitsRes = mergeById(units, payload.units);
+      const paymentsRes = mergeById(payments, payload.payments);
+      const expensesRes = mergeById(expenses, payload.expenses);
+      const investorsRes = mergeById(investors, payload.investors);
+      setProjects(nextProjects);
+      setUnits(unitsRes.next);
+      setPayments(paymentsRes.next);
+      setExpenses(expensesRes.next);
+      setInvestors(investorsRes.next);
+      await Promise.all([
+        persist(KEYS.PROJECTS, nextProjects),
+        persist(KEYS.UNITS, unitsRes.next),
+        persist(KEYS.PAYMENTS, paymentsRes.next),
+        persist(KEYS.EXPENSES, expensesRes.next),
+        persist(KEYS.INVESTORS, investorsRes.next),
+      ]);
+      const totalAdded = unitsRes.added + paymentsRes.added + expensesRes.added + investorsRes.added;
+      const totalUpdated = unitsRes.updated + paymentsRes.updated + expensesRes.updated + investorsRes.updated;
+      await logActivity("update", "project", `Imported project "${payload.project.name}": ${totalAdded} added, ${totalUpdated} updated`);
+      return { added: totalAdded, updated: totalUpdated };
+    },
+    [projects, units, payments, expenses, investors, logActivity]
+  );
+
   const clearActivity = useCallback(async () => {
     setActivity([]);
     await persist(KEYS.ACTIVITY, []);
@@ -540,6 +625,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         getSoldCount,
         exportData,
         importData,
+        exportProject,
+        importProject,
         clearActivity,
         logActivity,
       }}
