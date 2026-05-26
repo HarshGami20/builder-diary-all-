@@ -34,7 +34,7 @@ export default function HomeScreen() {
       <View style={[styles.header, { paddingTop: topPad + 12, backgroundColor: colors.card, borderBottomColor: colors.border }]}>
         <View style={styles.headerRow}>
           <View>
-            <Text style={[styles.appName, { color: colors.primary }]}>BuildLedger</Text>
+            <Text style={[styles.appName, { color: colors.primary }]}>Builder Diary</Text>
             <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
               {projects.length === 0 ? "No projects yet" : `${projects.length} project${projects.length !== 1 ? "s" : ""}`}
             </Text>
