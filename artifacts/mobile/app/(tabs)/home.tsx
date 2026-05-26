@@ -3,7 +3,6 @@ import { useRouter } from "expo-router";
 import React, { useState } from "react";
 import {
   FlatList,
-  Image,
   Platform,
   StyleSheet,
   Text,
@@ -34,18 +33,11 @@ export default function HomeScreen() {
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       <View style={[styles.header, { paddingTop: topPad + 12, backgroundColor: colors.card, borderBottomColor: colors.border }]}>
         <View style={styles.headerRow}>
-          <View style={styles.logoWrap}>
-            <Image
-              source={require("../../assets/images/logo.png")}
-              style={styles.logo}
-              resizeMode="contain"
-            />
-            <View>
-              <Text style={[styles.appName, { color: colors.primary }]}>Builder Diary</Text>
-              <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
-                {projects.length === 0 ? "No projects yet" : `${projects.length} project${projects.length !== 1 ? "s" : ""}`}
-              </Text>
-            </View>
+          <View>
+            <Text style={[styles.appName, { color: colors.primary }]}>Builder Diary</Text>
+            <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
+              {projects.length === 0 ? "No projects yet" : `${projects.length} project${projects.length !== 1 ? "s" : ""}`}
+            </Text>
           </View>
           <View style={styles.headerActions}>
             <TouchableOpacity
@@ -116,8 +108,6 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   headerRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  logoWrap: { flexDirection: "row", alignItems: "center", gap: 10 },
-  logo: { width: 71, height: 71, borderRadius: 16 },
   appName: { fontSize: 26, fontFamily: "Inter_700Bold" },
   subtitle: { fontSize: 13, fontFamily: "Inter_400Regular", marginTop: 2 },
   headerActions: { flexDirection: "row", gap: 10, alignItems: "center" },
