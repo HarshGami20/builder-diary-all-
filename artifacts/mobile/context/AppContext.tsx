@@ -166,7 +166,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   );
 
   async function addProject(data: Omit<Project, "id" | "createdAt">): Promise<Project> {
-    const item: Project = { ...data, id: genId(), createdAt: new Date().toISOString() };
+    const now = new Date().toISOString();
+    const item: Project = { ...data, id: genId(), createdAt: now, updatedAt: now };
     const next = [...projects, item];
     setProjects(next);
     await persist(KEYS.PROJECTS, next);
@@ -175,7 +176,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }
 
   async function updateProject(id: string, data: Partial<Omit<Project, "id" | "createdAt">>) {
-    const next = projects.map((p) => (p.id === id ? { ...p, ...data } : p));
+    const now = new Date().toISOString();
+    const next = projects.map((p) => (p.id === id ? { ...p, ...data, updatedAt: now } : p));
     setProjects(next);
     await persist(KEYS.PROJECTS, next);
     await logActivity("update", "project", `Updated project "${next.find((p) => p.id === id)?.name}"`);
@@ -217,7 +219,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }
 
   async function addUnit(data: Omit<Unit, "id">): Promise<Unit> {
-    const item: Unit = { status: "unsold", ...data, id: genId() };
+    const item: Unit = { status: "unsold", ...data, id: genId(), updatedAt: new Date().toISOString() };
     const next = [...units, item];
     setUnits(next);
     await persist(KEYS.UNITS, next);
@@ -232,7 +234,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   async function updateUnit(id: string, data: Partial<Omit<Unit, "id" | "projectId">>) {
     const target = units.find((u) => u.id === id);
-    const next = units.map((u) => (u.id === id ? { ...u, ...data } : u));
+    const now = new Date().toISOString();
+    const next = units.map((u) => (u.id === id ? { ...u, ...data, updatedAt: now } : u));
     setUnits(next);
     await persist(KEYS.UNITS, next);
     const merged = { ...target, ...data } as Unit | undefined;
@@ -261,7 +264,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }
 
   async function addPayment(data: Omit<Payment, "id">): Promise<Payment> {
-    const item: Payment = { ...data, id: genId() };
+    const item: Payment = { ...data, id: genId(), updatedAt: new Date().toISOString() };
     const next = [...payments, item];
     setPayments(next);
     await persist(KEYS.PAYMENTS, next);
@@ -278,7 +281,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   async function updatePayment(id: string, data: Partial<Omit<Payment, "id" | "unitId">>) {
     const target = payments.find((p) => p.id === id);
-    const next = payments.map((p) => (p.id === id ? { ...p, ...data } : p));
+    const now = new Date().toISOString();
+    const next = payments.map((p) => (p.id === id ? { ...p, ...data, updatedAt: now } : p));
     setPayments(next);
     await persist(KEYS.PAYMENTS, next);
     const unit = target ? units.find((u) => u.id === target.unitId) : undefined;
@@ -309,7 +313,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }
 
   async function addExpense(data: Omit<Expense, "id">): Promise<Expense> {
-    const item: Expense = { ...data, id: genId() };
+    const item: Expense = { ...data, id: genId(), updatedAt: new Date().toISOString() };
     const next = [...expenses, item];
     setExpenses(next);
     await persist(KEYS.EXPENSES, next);
@@ -323,7 +327,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   async function updateExpense(id: string, data: Partial<Omit<Expense, "id" | "projectId">>) {
     const target = expenses.find((e) => e.id === id);
-    const next = expenses.map((e) => (e.id === id ? { ...e, ...data } : e));
+    const now = new Date().toISOString();
+    const next = expenses.map((e) => (e.id === id ? { ...e, ...data, updatedAt: now } : e));
     setExpenses(next);
     await persist(KEYS.EXPENSES, next);
     const project = target ? projectNameOf(target.projectId) : "(unknown project)";
@@ -348,7 +353,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }
 
   async function addInvestor(data: Omit<Investor, "id">): Promise<Investor> {
-    const item: Investor = { ...data, id: genId() };
+    const item: Investor = { ...data, id: genId(), updatedAt: new Date().toISOString() };
     const next = [...investors, item];
     setInvestors(next);
     await persist(KEYS.INVESTORS, next);
@@ -362,7 +367,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   async function updateInvestor(id: string, data: Partial<Omit<Investor, "id" | "projectId">>) {
     const target = investors.find((i) => i.id === id);
-    const next = investors.map((i) => (i.id === id ? { ...i, ...data } : i));
+    const now = new Date().toISOString();
+    const next = investors.map((i) => (i.id === id ? { ...i, ...data, updatedAt: now } : i));
     setInvestors(next);
     await persist(KEYS.INVESTORS, next);
     const project = target ? projectNameOf(target.projectId) : "(unknown project)";
@@ -552,19 +558,28 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (!payload || payload.version !== 2 || payload.type !== "project") {
         throw new Error("Invalid project sync file");
       }
-      const mergeById = <T extends { id: string }>(
+      const mergeById = <T extends { id: string; updatedAt?: string }>(
         current: T[],
         incoming: T[]
       ): { next: T[]; added: number; updated: number } => {
-        const existingIds = new Set(current.map((i) => i.id));
-        const map = new Map<string, T>();
-        current.forEach((i) => map.set(i.id, i));
-        incoming.forEach((i) => map.set(i.id, i));
-        return {
-          next: Array.from(map.values()),
-          added: incoming.filter((i) => !existingIds.has(i.id)).length,
-          updated: incoming.filter((i) => existingIds.has(i.id)).length,
-        };
+        const existingMap = new Map<string, T>(current.map((i) => [i.id, i]));
+        let added = 0;
+        let updated = 0;
+        for (const item of incoming) {
+          const existing = existingMap.get(item.id);
+          if (!existing) {
+            existingMap.set(item.id, item);
+            added++;
+          } else {
+            const incomingNewer =
+              !existing.updatedAt || !item.updatedAt || item.updatedAt >= existing.updatedAt;
+            if (incomingNewer) {
+              existingMap.set(item.id, item);
+              updated++;
+            }
+          }
+        }
+        return { next: Array.from(existingMap.values()), added, updated };
       };
       const projectExists = projects.some((p) => p.id === payload.project.id);
       const nextProjects = projectExists

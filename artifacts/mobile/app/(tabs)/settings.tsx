@@ -159,12 +159,14 @@ export default function Settings() {
         return;
       }
       const result = await importProject(payload);
+      const a = t("added");
+      const u = t("updated");
       const lines = [
-        `"${payload.project.name}" ${result.projectIsNew ? "(new project)" : "(updated)"}`,
-        `Units: ${result.units.added} added, ${result.units.updated} updated`,
-        `Payments: ${result.payments.added} added, ${result.payments.updated} updated`,
-        `Expenses: ${result.expenses.added} added, ${result.expenses.updated} updated`,
-        `Investors: ${result.investors.added} added, ${result.investors.updated} updated`,
+        `"${payload.project.name}"`,
+        `${t("units")}: ${result.units.added} ${a}, ${result.units.updated} ${u}`,
+        `${t("payments")}: ${result.payments.added} ${a}, ${result.payments.updated} ${u}`,
+        `${t("expenses")}: ${result.expenses.added} ${a}, ${result.expenses.updated} ${u}`,
+        `${t("investors")}: ${result.investors.added} ${a}, ${result.investors.updated} ${u}`,
       ];
       Alert.alert(t("importProjectSuccess"), lines.join("\n"));
     } catch (e) {

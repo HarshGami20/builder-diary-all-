@@ -134,6 +134,9 @@ const translations = {
     importProject: "Import Project",
     importingProject: "Importing...",
     importProjectSuccess: "Project synced",
+    payments: "Payments",
+    added: "added",
+    updated: "updated",
     activityLog: "Activity Log",
 
     // APP INFO section
@@ -339,6 +342,9 @@ const translations = {
     importProject: "प्रोजेक्ट आयात करें",
     importingProject: "आयात हो रहा है...",
     importProjectSuccess: "प्रोजेक्ट सिंक हुआ",
+    payments: "भुगतान",
+    added: "जोड़े",
+    updated: "अपडेट",
     activityLog: "गतिविधि लॉग",
 
     // APP INFO section
@@ -544,6 +550,9 @@ const translations = {
     importProject: "પ્રોજેક્ટ આયાત કરો",
     importingProject: "આયાત થઈ રહ્યું છે...",
     importProjectSuccess: "પ્રોજેક્ટ સિંક થયો",
+    payments: "ચુકવણી",
+    added: "ઉમેર્યા",
+    updated: "અપડેટ",
     activityLog: "પ્રવૃત્તિ લૉગ",
 
     // APP INFO section

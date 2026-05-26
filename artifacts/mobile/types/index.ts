@@ -18,6 +18,7 @@ export interface Project {
   startDate: string;
   projectType?: ProjectType;
   createdAt: string;
+  updatedAt?: string;
 }
 
 export type UnitStatus = "sold" | "unsold";
@@ -31,6 +32,7 @@ export interface Unit {
   customerName?: string;
   customerNumber?: string;
   customerRef?: string;
+  updatedAt?: string;
 }
 
 export type PaymentMethod = "Cash" | "Cheque" | "UPI";
@@ -44,6 +46,7 @@ export interface Payment {
   method?: PaymentMethod;
   proofUri?: string;
   note?: string;
+  updatedAt?: string;
 }
 
 export interface Expense {
@@ -55,6 +58,7 @@ export interface Expense {
   amount: number;
   note?: string;
   documentUri?: string;
+  updatedAt?: string;
 }
 
 export interface Investor {
@@ -65,6 +69,7 @@ export interface Investor {
   date: string;
   note?: string;
   proofUri?: string;
+  updatedAt?: string;
 }
 
 export type ActivityAction = "create" | "update" | "delete";
