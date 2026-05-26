@@ -158,11 +158,15 @@ export default function Settings() {
         setBusy(null);
         return;
       }
-      const { added, updated } = await importProject(payload);
-      Alert.alert(
-        "Project imported",
-        `"${payload.project.name}" synced — ${added} records added, ${updated} updated.`
-      );
+      const result = await importProject(payload);
+      const lines = [
+        `"${payload.project.name}" ${result.projectIsNew ? "(new project)" : "(updated)"}`,
+        `Units: ${result.units.added} added, ${result.units.updated} updated`,
+        `Payments: ${result.payments.added} added, ${result.payments.updated} updated`,
+        `Expenses: ${result.expenses.added} added, ${result.expenses.updated} updated`,
+        `Investors: ${result.investors.added} added, ${result.investors.updated} updated`,
+      ];
+      Alert.alert(t("importProjectSuccess"), lines.join("\n"));
     } catch (e) {
       Alert.alert("Import failed", e instanceof Error ? e.message : "Unknown error");
     } finally {

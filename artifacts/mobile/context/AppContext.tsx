@@ -104,7 +104,13 @@ interface AppContextType {
   exportData: () => Promise<ExportPayload>;
   importData: (payload: ExportPayload, mode: "replace" | "merge") => Promise<void>;
   exportProject: (projectId: string) => Promise<ProjectExportPayload>;
-  importProject: (payload: ProjectExportPayload) => Promise<{ added: number; updated: number }>;
+  importProject: (payload: ProjectExportPayload) => Promise<{
+    projectIsNew: boolean;
+    units: { added: number; updated: number };
+    payments: { added: number; updated: number };
+    expenses: { added: number; updated: number };
+    investors: { added: number; updated: number };
+  }>;
   clearActivity: () => Promise<void>;
   logActivity: (action: ActivityAction, entity: ActivityEntity, description: string) => Promise<void>;
 }
@@ -577,7 +583,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const totalAdded = unitsRes.added + paymentsRes.added + expensesRes.added + investorsRes.added;
       const totalUpdated = unitsRes.updated + paymentsRes.updated + expensesRes.updated + investorsRes.updated;
       await logActivity("update", "project", `Imported project "${payload.project.name}": ${totalAdded} added, ${totalUpdated} updated`);
-      return { added: totalAdded, updated: totalUpdated };
+      return {
+        projectIsNew: !projectExists,
+        units: { added: unitsRes.added, updated: unitsRes.updated },
+        payments: { added: paymentsRes.added, updated: paymentsRes.updated },
+        expenses: { added: expensesRes.added, updated: expensesRes.updated },
+        investors: { added: investorsRes.added, updated: investorsRes.updated },
+      };
     },
     [projects, units, payments, expenses, investors, logActivity]
   );

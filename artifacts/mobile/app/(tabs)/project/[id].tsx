@@ -22,6 +22,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import * as Sharing from "expo-sharing";
 import React, { useMemo, useState } from "react";
 import {
+  ActivityIndicator,
   Alert,
   FlatList,
   Image,
@@ -238,7 +239,9 @@ export default function ProjectDetail() {
               <Pencil size={19} color="#fff" />
             </TouchableOpacity>
             <TouchableOpacity onPress={handleShareProject} style={styles.backBtn} disabled={sharing}>
-              <Share2 size={19} color={sharing ? "rgba(255,255,255,0.3)" : "#fff"} />
+              {sharing
+                ? <ActivityIndicator size="small" color="rgba(255,255,255,0.7)" />
+                : <Share2 size={19} color="#fff" />}
             </TouchableOpacity>
             <TouchableOpacity onPress={handleExportPdf} style={styles.backBtn} disabled={exporting}>
               <FileText size={20} color={exporting ? "rgba(255,255,255,0.3)" : "#fff"} />
