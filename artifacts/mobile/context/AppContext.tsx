@@ -178,7 +178,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const next = projects.map((p) => (p.id === id ? { ...p, ...data } : p));
     setProjects(next);
     await persist(KEYS.PROJECTS, next);
-    await logActivity("edit", "project", `Updated project "${next.find((p) => p.id === id)?.name}"`);
+    await logActivity("update", "project", `Updated project "${next.find((p) => p.id === id)?.name}"`);
   }
 
   async function deleteProject(id: string) {
@@ -542,7 +542,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   );
 
   const importProject = useCallback(
-    async (payload: ProjectExportPayload): Promise<{ added: number; updated: number }> => {
+    async (payload: ProjectExportPayload): Promise<{
+      projectIsNew: boolean;
+      units: { added: number; updated: number };
+      payments: { added: number; updated: number };
+      expenses: { added: number; updated: number };
+      investors: { added: number; updated: number };
+    }> => {
       if (!payload || payload.version !== 2 || payload.type !== "project") {
         throw new Error("Invalid project sync file");
       }

@@ -584,6 +584,7 @@ const translations = {
     dateLabel: "તારીખ",
     noteLabel: "નોંધ (વૈકલ્પિક)",
     documentAttached: "દસ્તાવેજ ઉમેરાયો",
+    attachDocument: "દસ્તાવેજ / ફોટો ઉમેરો",
 
     // Modal — AddProject
     newProjectTitle: "નવો પ્રોજેક્ટ",
@@ -608,8 +609,6 @@ const translations = {
     amountInvestedLabel: "રોકાણ રકમ (₹)",
     proofAttached: "પ્રૂફ ઉમેરાયો",
     attachProofPhoto: "પ્રૂફ ફોટો ઉમેરો",
-    documentAttached: "દસ્તાવેજ ઉમેરાયો",
-    attachDocument: "દસ્તાવેજ / ફોટો ઉમેરો",
 
     // Free limit
     freeLimitReached: "મફત મર્યાદા પહોંચી",
