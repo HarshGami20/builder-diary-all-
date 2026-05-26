@@ -50,6 +50,7 @@ const translations = {
 
     // Project detail — summary cards
     received: "Received",
+    totalAmt: "Total Amt.",
     balanceDue: "Balance Due",
     totalExpense: "Total Expense",
     investment: "Investment",
@@ -249,6 +250,7 @@ const translations = {
 
     // Project detail — summary cards
     received: "प्राप्त",
+    totalAmt: "कुल राशि",
     balanceDue: "बकाया",
     totalExpense: "कुल खर्च",
     investment: "निवेश",
@@ -448,6 +450,7 @@ const translations = {
 
     // Project detail — summary cards
     received: "પ્રાપ્ત",
+    totalAmt: "કુલ રકમ",
     balanceDue: "બાકી",
     totalExpense: "કુલ ખર્ચ",
     investment: "રોકાણ",

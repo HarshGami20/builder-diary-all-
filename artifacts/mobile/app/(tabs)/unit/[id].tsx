@@ -357,10 +357,10 @@ function StatItem({ label, value, color }: { label: string; value: string; color
 const styles = StyleSheet.create({
   container: { flex: 1 },
   header: { paddingHorizontal: 20, paddingBottom: 16 },
-  headerTop: { flexDirection: "row", alignItems: "center", gap: 12, paddingBottom: 1 },
+  headerTop: { flexDirection: "row", alignItems: "center", gap: 12, paddingBottom: 0 },
   backBtn: { width: 36, height: 36, alignItems: "center", justifyContent: "center" },
   headerTitle: { flex: 1, fontSize: 18, fontFamily: "Inter_700Bold", color: "#fff", textAlign: "left" },
-  projectLabel: { fontSize: 13, color: "rgba(255,255,255,0.7)", fontFamily: "Inter_400Regular", textAlign: "left", paddingLeft: 48, marginBottom: 8 },
+  projectLabel: { fontSize: 13, color: "rgba(255,255,255,0.7)", fontFamily: "Inter_400Regular", textAlign: "left", paddingLeft: 48, marginBottom: 16 },
   customerBox: {
     backgroundColor: "rgba(255,255,255,0.1)",
     borderRadius: 10,

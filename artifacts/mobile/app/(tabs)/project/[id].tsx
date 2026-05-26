@@ -153,6 +153,7 @@ export default function ProjectDetail() {
   const expenseTotal = getProjectExpenseTotal(project.id);
   const investmentTotal = getProjectInvestmentTotal(project.id);
   const sold = getSoldCount(project.id);
+  const totalReceivable = allUnits.reduce((s, u) => s + u.price, 0);
 
   function confirmDelete(type: string, onConfirm: () => void) {
     Alert.alert(`Delete ${type}`, `Are you sure you want to delete this ${type.toLowerCase()}?`, [
@@ -243,6 +244,7 @@ export default function ProjectDetail() {
         {/* Summary Cards */}
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.summaryScroll}>
           <View style={styles.summaryRow}>
+            <SummaryCard label={t("totalAmt")} value={fmt(totalReceivable)} color="#c4b5fd" />
             <SummaryCard label={t("received")} value={fmt(received)} color="#4ade80" />
             <SummaryCard label={t("balanceDue")} value={fmt(due)} color="#fca5a5" />
             <SummaryCard label={t("totalExpense")} value={fmt(expenseTotal)} color="#fdba74" />
@@ -746,10 +748,10 @@ const rowStyles = StyleSheet.create({
 const styles = StyleSheet.create({
   container: { flex: 1 },
   header: { paddingHorizontal: 20, paddingBottom: 0 },
-  headerTop: { flexDirection: "row", alignItems: "center", gap: 8, paddingBottom: 2 },
+  headerTop: { flexDirection: "row", alignItems: "center", gap: 8, paddingBottom: 0 },
   backBtn: { width: 36, height: 36, alignItems: "center", justifyContent: "center" },
   headerTitle: { flex: 1, fontSize: 18, fontFamily: "Inter_700Bold", color: "#fff", textAlign: "left" },
-  headerMeta: { flexDirection: "row", alignItems: "center", gap: 4, paddingBottom: 10, paddingLeft: 44 },
+  headerMeta: { flexDirection: "row", alignItems: "center", gap: 4, paddingBottom: 18, paddingLeft: 44 },
   headerMetaText: { fontSize: 13, color: "rgba(255,255,255,0.7)", fontFamily: "Inter_400Regular" },
   headerMetaDot: { color: "rgba(255,255,255,0.5)", marginHorizontal: 2 },
   summaryScroll: { marginHorizontal: -20, paddingLeft: 20 },

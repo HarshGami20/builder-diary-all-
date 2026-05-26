@@ -56,7 +56,7 @@ export default function PinSetup() {
 const styles = StyleSheet.create({
   container: { flex: 1, alignItems: "center", gap: 48 },
   top: { alignItems: "center", gap: 12 },
-  logo: { width: 70, height: 70, borderRadius: 16 },
+  logo: { width: 70, height: 70, borderRadius: 16, overflow: "hidden" },
   heading: { fontSize: 26, fontFamily: "Inter_700Bold", textAlign: "center" },
   sub: { fontSize: 15, fontFamily: "Inter_400Regular", textAlign: "center", paddingHorizontal: 32 },
 });
