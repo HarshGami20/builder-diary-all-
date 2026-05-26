@@ -1,0 +1,243 @@
+import { Feather } from "@expo/vector-icons";
+import * as DocumentPicker from "expo-document-picker";
+import * as ImagePicker from "expo-image-picker";
+import React, { useState } from "react";
+import {
+  ActionSheetIOS,
+  Alert,
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from "react-native";
+import { useApp } from "@/context/AppContext";
+import { useColors } from "@/hooks/useColors";
+
+const CATEGORIES = [
+  "Materials",
+  "Labor",
+  "Equipment",
+  "Legal",
+  "Marketing",
+  "Administrative",
+  "Utilities",
+  "Other",
+];
+
+interface Props {
+  visible: boolean;
+  projectId: string;
+  onClose: () => void;
+}
+
+export default function AddExpenseModal({ visible, projectId, onClose }: Props) {
+  const colors = useColors();
+  const { addExpense } = useApp();
+  const [expTitle, setExpTitle] = useState("");
+  const [category, setCategory] = useState("Materials");
+  const [date, setDate] = useState(new Date().toISOString().split("T")[0]);
+  const [amount, setAmount] = useState("");
+  const [documentUri, setDocumentUri] = useState<string | undefined>();
+  const [saving, setSaving] = useState(false);
+
+  function reset() {
+    setExpTitle("");
+    setCategory("Materials");
+    setDate(new Date().toISOString().split("T")[0]);
+    setAmount("");
+    setDocumentUri(undefined);
+  }
+
+  async function pickDocument() {
+    if (Platform.OS === "ios") {
+      ActionSheetIOS.showActionSheetWithOptions(
+        { options: ["Cancel", "Photo Library", "Files"], cancelButtonIndex: 0 },
+        async (idx) => {
+          if (idx === 1) await pickImage();
+          if (idx === 2) await pickFile();
+        }
+      );
+    } else {
+      Alert.alert("Attach Document", "Choose source", [
+        { text: "Photo Library", onPress: pickImage },
+        { text: "Files", onPress: pickFile },
+        { text: "Cancel", style: "cancel" },
+      ]);
+    }
+  }
+
+  async function pickImage() {
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      quality: 0.8,
+    });
+    if (!result.canceled && result.assets[0]) {
+      setDocumentUri(result.assets[0].uri);
+    }
+  }
+
+  async function pickFile() {
+    const result = await DocumentPicker.getDocumentAsync({ type: "*/*" });
+    if (!result.canceled && result.assets[0]) {
+      setDocumentUri(result.assets[0].uri);
+    }
+  }
+
+  async function handleSave() {
+    if (!expTitle.trim() || !amount) return;
+    setSaving(true);
+    try {
+      await addExpense({
+        projectId,
+        title: expTitle.trim(),
+        category,
+        date,
+        amount: parseFloat(amount) || 0,
+        documentUri,
+      });
+      reset();
+      onClose();
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const valid = expTitle.trim().length > 0 && amount.length > 0;
+
+  return (
+    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+        <View style={[styles.header, { borderBottomColor: colors.border, backgroundColor: colors.card }]}>
+          <TouchableOpacity onPress={() => { reset(); onClose(); }} style={styles.cancelBtn}>
+            <Text style={[styles.cancel, { color: colors.mutedForeground }]}>Cancel</Text>
+          </TouchableOpacity>
+          <Text style={[styles.title, { color: colors.foreground }]}>Add Expense</Text>
+          <TouchableOpacity
+            onPress={handleSave}
+            disabled={!valid || saving}
+            style={[styles.saveBtn, { backgroundColor: valid ? colors.primary : colors.muted }]}
+          >
+            <Text style={[styles.saveText, { color: valid ? colors.primaryForeground : colors.mutedForeground }]}>
+              {saving ? "..." : "Add"}
+            </Text>
+          </TouchableOpacity>
+        </View>
+        <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.form}>
+          <View style={styles.field}>
+            <Text style={[styles.label, { color: colors.mutedForeground }]}>Title</Text>
+            <TextInput
+              style={[styles.input, { color: colors.foreground, backgroundColor: colors.input, borderColor: colors.border }]}
+              value={expTitle}
+              onChangeText={setExpTitle}
+              placeholder="e.g. Cement purchase"
+              placeholderTextColor={colors.mutedForeground}
+            />
+          </View>
+          <View style={styles.field}>
+            <Text style={[styles.label, { color: colors.mutedForeground }]}>Category</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20, paddingHorizontal: 20 }}>
+              <View style={{ flexDirection: "row", gap: 8 }}>
+                {CATEGORIES.map((cat) => (
+                  <TouchableOpacity
+                    key={cat}
+                    onPress={() => setCategory(cat)}
+                    style={[
+                      styles.chip,
+                      {
+                        backgroundColor: category === cat ? colors.primary : colors.muted,
+                        borderColor: category === cat ? colors.primary : colors.border,
+                      },
+                    ]}
+                  >
+                    <Text style={[styles.chipText, { color: category === cat ? colors.primaryForeground : colors.mutedForeground }]}>
+                      {cat}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </ScrollView>
+          </View>
+          <View style={styles.field}>
+            <Text style={[styles.label, { color: colors.mutedForeground }]}>Date (YYYY-MM-DD)</Text>
+            <TextInput
+              style={[styles.input, { color: colors.foreground, backgroundColor: colors.input, borderColor: colors.border }]}
+              value={date}
+              onChangeText={setDate}
+              placeholder="2024-01-15"
+              placeholderTextColor={colors.mutedForeground}
+            />
+          </View>
+          <View style={styles.field}>
+            <Text style={[styles.label, { color: colors.mutedForeground }]}>Amount (₹)</Text>
+            <TextInput
+              style={[styles.input, { color: colors.foreground, backgroundColor: colors.input, borderColor: colors.border }]}
+              value={amount}
+              onChangeText={setAmount}
+              placeholder="e.g. 25000"
+              placeholderTextColor={colors.mutedForeground}
+              keyboardType="decimal-pad"
+            />
+          </View>
+          <TouchableOpacity
+            onPress={pickDocument}
+            style={[styles.attachBtn, { borderColor: colors.border, backgroundColor: colors.muted }]}
+          >
+            <Feather name={documentUri ? "check-circle" : "paperclip"} size={18} color={documentUri ? colors.success : colors.mutedForeground} />
+            <Text style={[styles.attachText, { color: documentUri ? colors.success : colors.mutedForeground }]}>
+              {documentUri ? "Document attached" : "Attach document / photo"}
+            </Text>
+          </TouchableOpacity>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    borderBottomWidth: 1,
+  },
+  cancel: { fontSize: 16, fontFamily: "Inter_400Regular" },
+  cancelBtn: { minWidth: 70 },
+  title: { fontSize: 17, fontFamily: "Inter_600SemiBold" },
+  saveBtn: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20, minWidth: 70, alignItems: "center" },
+  saveText: { fontSize: 15, fontFamily: "Inter_600SemiBold" },
+  form: { padding: 20, gap: 0 },
+  field: { marginBottom: 20 },
+  label: { fontSize: 13, fontFamily: "Inter_500Medium", marginBottom: 8 },
+  input: {
+    borderWidth: 1,
+    borderRadius: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    fontSize: 16,
+    fontFamily: "Inter_400Regular",
+  },
+  chip: {
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 20,
+    borderWidth: 1,
+  },
+  chipText: { fontSize: 13, fontFamily: "Inter_500Medium" },
+  attachBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    borderWidth: 1,
+    borderStyle: "dashed",
+    borderRadius: 10,
+    padding: 14,
+  },
+  attachText: { fontSize: 15, fontFamily: "Inter_400Regular" },
+});

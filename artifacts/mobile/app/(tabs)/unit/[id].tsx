@@ -1,0 +1,249 @@
+import { Feather } from "@expo/vector-icons";
+import * as Print from "expo-print";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import * as Sharing from "expo-sharing";
+import React, { useState } from "react";
+import {
+  Alert,
+  FlatList,
+  Image,
+  Platform,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import AddPaymentModal from "@/components/AddPaymentModal";
+import EmptyState from "@/components/EmptyState";
+import { useApp } from "@/context/AppContext";
+import { useColors } from "@/hooks/useColors";
+import { buildUnitPdfHtml } from "@/utils/pdf";
+
+function fmt(n: number) {
+  return `₹${n.toLocaleString("en-IN")}`;
+}
+
+export default function UnitDetail() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const colors = useColors();
+  const insets = useSafeAreaInsets();
+  const router = useRouter();
+  const {
+    units,
+    projects,
+    getUnitPayments,
+    getUnitReceived,
+    getUnitDue,
+    deletePayment,
+    deleteUnit,
+  } = useApp();
+
+  const unit = units.find((u) => u.id === id);
+  const [showAddPayment, setShowAddPayment] = useState(false);
+  const [exporting, setExporting] = useState(false);
+
+  if (!unit) {
+    return (
+      <View style={[styles.container, { backgroundColor: colors.background }]}>
+        <EmptyState icon="alert-circle" title="Unit not found" />
+      </View>
+    );
+  }
+
+  const project = projects.find((p) => p.id === unit.projectId);
+  const payments = getUnitPayments(unit.id).sort((a, b) => b.date.localeCompare(a.date));
+  const received = getUnitReceived(unit.id);
+  const due = getUnitDue(unit.id);
+  const progress = unit.price > 0 ? Math.min(received / unit.price, 1) : 0;
+  const isSold = due === 0 && unit.price > 0 && received >= unit.price;
+
+  async function handleExportPdf() {
+    if (!project) return;
+    setExporting(true);
+    try {
+      const html = buildUnitPdfHtml(project, unit, payments, received, due);
+      const { uri } = await Print.printToFileAsync({ html, base64: false });
+      if (Platform.OS !== "web") {
+        const canShare = await Sharing.isAvailableAsync();
+        if (canShare) {
+          await Sharing.shareAsync(uri, { mimeType: "application/pdf", dialogTitle: `${unit.title} Report` });
+        } else {
+          Alert.alert("PDF saved", `Saved to: ${uri}`);
+        }
+      } else {
+        Alert.alert("PDF Generated", "PDF was generated successfully.");
+      }
+    } catch (e) {
+      Alert.alert("Error", "Could not generate PDF.");
+    } finally {
+      setExporting(false);
+    }
+  }
+
+  function confirmDeletePayment(paymentId: string) {
+    Alert.alert("Delete Payment", "Remove this payment record?", [
+      { text: "Cancel", style: "cancel" },
+      { text: "Delete", style: "destructive", onPress: () => deletePayment(paymentId) },
+    ]);
+  }
+
+  const topPad = Platform.OS === "web" ? Math.max(insets.top, 67) : insets.top;
+
+  return (
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
+      {/* Header */}
+      <View style={[styles.header, { paddingTop: topPad + 8, backgroundColor: colors.primary }]}>
+        <View style={styles.headerTop}>
+          <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
+            <Feather name="arrow-left" size={22} color="#fff" />
+          </TouchableOpacity>
+          <Text style={styles.headerTitle} numberOfLines={1}>{unit.title}</Text>
+          <TouchableOpacity
+            onPress={handleExportPdf}
+            style={styles.backBtn}
+            disabled={exporting}
+          >
+            <Feather name="file-text" size={20} color={exporting ? "rgba(255,255,255,0.3)" : "#fff"} />
+          </TouchableOpacity>
+        </View>
+        {project && (
+          <Text style={styles.projectLabel}>{project.name}</Text>
+        )}
+
+        {/* Progress bar */}
+        <View style={styles.progressWrap}>
+          <View style={[styles.progressBar, { backgroundColor: "rgba(255,255,255,0.2)" }]}>
+            <View style={[styles.progressFill, { width: `${progress * 100}%`, backgroundColor: isSold ? "#4ade80" : colors.gold }]} />
+          </View>
+          <View style={styles.progressLabels}>
+            <Text style={styles.progressLabel}>{Math.round(progress * 100)}% received</Text>
+            {isSold && (
+              <View style={[styles.soldBadge, { backgroundColor: "#4ade80" }]}>
+                <Text style={styles.soldText}>SOLD</Text>
+              </View>
+            )}
+          </View>
+        </View>
+
+        {/* Stats */}
+        <View style={styles.statsRow}>
+          <StatItem label="Price" value={fmt(unit.price)} color="#fff" />
+          <View style={styles.statDivider} />
+          <StatItem label="Received" value={fmt(received)} color="#4ade80" />
+          <View style={styles.statDivider} />
+          <StatItem label="Due" value={fmt(due)} color={due > 0 ? "#fca5a5" : "#4ade80"} />
+        </View>
+      </View>
+
+      {/* Payment History */}
+      <FlatList
+        data={payments}
+        keyExtractor={(p) => p.id}
+        contentContainerStyle={[
+          styles.listContent,
+          { paddingBottom: insets.bottom + 24 + (Platform.OS === "web" ? 34 : 0) },
+        ]}
+        showsVerticalScrollIndicator={false}
+        ListHeaderComponent={
+          <View style={styles.listHeader}>
+            <Text style={[styles.listHeading, { color: colors.foreground }]}>Payment History</Text>
+            <TouchableOpacity
+              onPress={() => setShowAddPayment(true)}
+              style={[styles.addPayBtn, { backgroundColor: colors.success }]}
+            >
+              <Feather name="plus" size={16} color="#fff" />
+              <Text style={[styles.addPayBtnText, { color: "#fff" }]}>Record Payment</Text>
+            </TouchableOpacity>
+          </View>
+        }
+        renderItem={({ item }) => (
+          <View style={[styles.paymentCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+            <View style={[styles.payIconWrap, { backgroundColor: "#F0FFF4" }]}>
+              <Feather name="check-circle" size={18} color={colors.success} />
+            </View>
+            <View style={styles.payInfo}>
+              <Text style={[styles.payAmount, { color: colors.foreground }]}>{fmt(item.amount)}</Text>
+              <Text style={[styles.payMeta, { color: colors.mutedForeground }]}>
+                {item.date}{item.note ? ` · ${item.note}` : ""}
+              </Text>
+            </View>
+            <View style={styles.payRight}>
+              {item.proofUri ? (
+                <Image source={{ uri: item.proofUri }} style={styles.proofThumb} />
+              ) : null}
+              <TouchableOpacity
+                onPress={() => confirmDeletePayment(item.id)}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              >
+                <Feather name="trash-2" size={16} color={colors.mutedForeground} />
+              </TouchableOpacity>
+            </View>
+          </View>
+        )}
+        ListEmptyComponent={
+          <View style={{ marginTop: 32 }}>
+            <EmptyState icon="dollar-sign" title="No payments yet" subtitle="Tap 'Record Payment' to add one" />
+          </View>
+        }
+      />
+
+      <AddPaymentModal
+        visible={showAddPayment}
+        unitId={unit.id}
+        onClose={() => setShowAddPayment(false)}
+      />
+    </View>
+  );
+}
+
+function StatItem({ label, value, color }: { label: string; value: string; color: string }) {
+  return (
+    <View style={{ flex: 1, alignItems: "center" }}>
+      <Text style={{ fontSize: 12, color: "rgba(255,255,255,0.7)", fontFamily: "Inter_400Regular" }}>{label}</Text>
+      <Text style={{ fontSize: 18, fontFamily: "Inter_700Bold", color, marginTop: 2 }}>{value}</Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1 },
+  header: { paddingHorizontal: 20, paddingBottom: 16 },
+  headerTop: { flexDirection: "row", alignItems: "center", gap: 12, paddingBottom: 4 },
+  backBtn: { width: 36, height: 36, alignItems: "center", justifyContent: "center" },
+  headerTitle: { flex: 1, fontSize: 18, fontFamily: "Inter_700Bold", color: "#fff", textAlign: "center" },
+  projectLabel: { fontSize: 13, color: "rgba(255,255,255,0.7)", fontFamily: "Inter_400Regular", textAlign: "center", marginBottom: 16 },
+  progressWrap: { marginBottom: 16, gap: 6 },
+  progressBar: { height: 8, borderRadius: 4, overflow: "hidden" },
+  progressFill: { height: "100%", borderRadius: 4 },
+  progressLabels: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
+  progressLabel: { fontSize: 12, color: "rgba(255,255,255,0.7)", fontFamily: "Inter_400Regular" },
+  soldBadge: { paddingHorizontal: 10, paddingVertical: 3, borderRadius: 10 },
+  soldText: { fontSize: 11, fontFamily: "Inter_700Bold", color: "#fff" },
+  statsRow: { flexDirection: "row", alignItems: "center" },
+  statDivider: { width: 1, height: 40, backgroundColor: "rgba(255,255,255,0.2)" },
+  listContent: { padding: 16, gap: 10 },
+  listHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 8 },
+  listHeading: { fontSize: 17, fontFamily: "Inter_600SemiBold" },
+  addPayBtn: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20 },
+  addPayBtnText: { fontSize: 14, fontFamily: "Inter_600SemiBold" },
+  paymentCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    borderWidth: 1,
+    borderRadius: 12,
+    padding: 14,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.04,
+    shadowRadius: 4,
+    elevation: 1,
+  },
+  payIconWrap: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
+  payInfo: { flex: 1 },
+  payAmount: { fontSize: 17, fontFamily: "Inter_600SemiBold" },
+  payMeta: { fontSize: 13, fontFamily: "Inter_400Regular", marginTop: 2 },
+  payRight: { flexDirection: "row", alignItems: "center", gap: 10 },
+  proofThumb: { width: 40, height: 40, borderRadius: 8 },
+});

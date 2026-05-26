@@ -1,0 +1,200 @@
+import { Feather } from "@expo/vector-icons";
+import { useRouter } from "expo-router";
+import React, { useState } from "react";
+import {
+  Alert,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import PinPad from "@/components/PinPad";
+import { useAuth } from "@/context/AuthContext";
+import { useColors } from "@/hooks/useColors";
+
+type PinStep = "idle" | "current" | "new" | "confirm";
+
+export default function Settings() {
+  const colors = useColors();
+  const insets = useSafeAreaInsets();
+  const router = useRouter();
+  const { logout, resetPin } = useAuth();
+  const [pinStep, setPinStep] = useState<PinStep>("idle");
+  const [newPinTemp, setNewPinTemp] = useState("");
+  const [pinError, setPinError] = useState("");
+
+  const topPad = Platform.OS === "web" ? Math.max(insets.top, 67) : insets.top;
+
+  async function handleCurrentPin(pin: string) {
+    const ok = await resetPin(pin, pin);
+    if (!ok) {
+      setPinError("Current PIN is incorrect");
+      setTimeout(() => { setPinError(""); setPinStep("idle"); }, 2000);
+    } else {
+      setPinStep("new");
+      setPinError("");
+    }
+  }
+
+  async function handleNewPin(pin: string) {
+    setNewPinTemp(pin);
+    setPinStep("confirm");
+  }
+
+  async function handleConfirmPin(pin: string) {
+    if (pin !== newPinTemp) {
+      setPinError("PINs don't match");
+      setPinStep("new");
+      setNewPinTemp("");
+      setTimeout(() => setPinError(""), 2000);
+      return;
+    }
+    await resetPin(newPinTemp, pin);
+    setPinStep("idle");
+    setPinError("");
+    Alert.alert("Success", "PIN updated successfully.");
+  }
+
+  function handleLogout() {
+    Alert.alert("Lock App", "Lock the app and return to PIN screen?", [
+      { text: "Cancel", style: "cancel" },
+      { text: "Lock", onPress: () => { logout(); router.replace("/pin-login"); } },
+    ]);
+  }
+
+  if (pinStep !== "idle") {
+    const titles: Record<Exclude<PinStep, "idle">, string> = {
+      current: "Enter Current PIN",
+      new: "Enter New PIN",
+      confirm: "Confirm New PIN",
+    };
+    const handlers: Record<Exclude<PinStep, "idle">, (pin: string) => void> = {
+      current: handleCurrentPin,
+      new: handleNewPin,
+      confirm: handleConfirmPin,
+    };
+
+    return (
+      <View style={[styles.container, { backgroundColor: colors.background, paddingTop: topPad + 40, paddingBottom: insets.bottom + 20 }]}>
+        <View style={styles.pinHeader}>
+          <TouchableOpacity onPress={() => { setPinStep("idle"); setPinError(""); }} style={styles.cancelPinBtn}>
+            <Feather name="x" size={22} color={colors.mutedForeground} />
+          </TouchableOpacity>
+          <Text style={[styles.pinTitle, { color: colors.foreground }]}>{titles[pinStep]}</Text>
+        </View>
+        <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
+          <PinPad onComplete={handlers[pinStep]} error={pinError} />
+        </View>
+      </View>
+    );
+  }
+
+  return (
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
+      <View style={[styles.header, { paddingTop: topPad + 12, backgroundColor: colors.card, borderBottomColor: colors.border }]}>
+        <View style={styles.headerRow}>
+          <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
+            <Feather name="arrow-left" size={22} color={colors.primary} />
+          </TouchableOpacity>
+          <Text style={[styles.headerTitle, { color: colors.foreground }]}>Settings</Text>
+          <View style={{ width: 36 }} />
+        </View>
+      </View>
+
+      <ScrollView contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 24 + (Platform.OS === "web" ? 34 : 0) }]}>
+        <Text style={[styles.sectionTitle, { color: colors.mutedForeground }]}>SECURITY</Text>
+        <View style={[styles.section, { backgroundColor: colors.card, borderColor: colors.border }]}>
+          <SettingRow
+            icon="lock"
+            label="Change PIN"
+            onPress={() => setPinStep("current")}
+            colors={colors}
+          />
+          <View style={[styles.divider, { backgroundColor: colors.border }]} />
+          <SettingRow
+            icon="log-out"
+            label="Lock App"
+            onPress={handleLogout}
+            colors={colors}
+            danger
+          />
+        </View>
+
+        <Text style={[styles.sectionTitle, { color: colors.mutedForeground }]}>APP INFO</Text>
+        <View style={[styles.section, { backgroundColor: colors.card, borderColor: colors.border }]}>
+          <View style={styles.infoRow}>
+            <Text style={[styles.infoLabel, { color: colors.mutedForeground }]}>Version</Text>
+            <Text style={[styles.infoValue, { color: colors.foreground }]}>1.0.0</Text>
+          </View>
+          <View style={[styles.divider, { backgroundColor: colors.border }]} />
+          <View style={styles.infoRow}>
+            <Text style={[styles.infoLabel, { color: colors.mutedForeground }]}>Storage</Text>
+            <Text style={[styles.infoValue, { color: colors.foreground }]}>Local only</Text>
+          </View>
+        </View>
+
+        <Text style={[styles.note, { color: colors.mutedForeground }]}>
+          All data is stored locally on this device. No data is sent to any server.
+        </Text>
+      </ScrollView>
+    </View>
+  );
+}
+
+function SettingRow({
+  icon,
+  label,
+  onPress,
+  colors,
+  danger,
+}: {
+  icon: keyof typeof Feather.glyphMap;
+  label: string;
+  onPress: () => void;
+  colors: ReturnType<typeof import("@/hooks/useColors").useColors>;
+  danger?: boolean;
+}) {
+  return (
+    <TouchableOpacity onPress={onPress} style={styles.settingRow} activeOpacity={0.7}>
+      <View style={[styles.settingIcon, { backgroundColor: danger ? "#FFF5F5" : colors.secondary }]}>
+        <Feather name={icon} size={18} color={danger ? colors.destructive : colors.primary} />
+      </View>
+      <Text style={[styles.settingLabel, { color: danger ? colors.destructive : colors.foreground }]}>{label}</Text>
+      <Feather name="chevron-right" size={18} color={colors.mutedForeground} />
+    </TouchableOpacity>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1 },
+  header: {
+    paddingHorizontal: 20,
+    paddingBottom: 16,
+    borderBottomWidth: 1,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  headerRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  backBtn: { width: 36, height: 36, alignItems: "center", justifyContent: "center" },
+  headerTitle: { fontSize: 17, fontFamily: "Inter_600SemiBold" },
+  scroll: { padding: 20, gap: 0 },
+  sectionTitle: { fontSize: 12, fontFamily: "Inter_500Medium", letterSpacing: 0.8, marginBottom: 8, marginTop: 24 },
+  section: { borderRadius: 14, borderWidth: 1, overflow: "hidden" },
+  settingRow: { flexDirection: "row", alignItems: "center", gap: 14, padding: 16 },
+  settingIcon: { width: 36, height: 36, borderRadius: 10, alignItems: "center", justifyContent: "center" },
+  settingLabel: { flex: 1, fontSize: 16, fontFamily: "Inter_400Regular" },
+  divider: { height: 1, marginLeft: 66 },
+  infoRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", padding: 16 },
+  infoLabel: { fontSize: 15, fontFamily: "Inter_400Regular" },
+  infoValue: { fontSize: 15, fontFamily: "Inter_500Medium" },
+  note: { fontSize: 13, fontFamily: "Inter_400Regular", textAlign: "center", marginTop: 24, lineHeight: 20 },
+  pinHeader: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 8 },
+  cancelPinBtn: { width: 36, height: 36, alignItems: "center", justifyContent: "center" },
+  pinTitle: { fontSize: 20, fontFamily: "Inter_600SemiBold" },
+});
