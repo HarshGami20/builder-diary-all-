@@ -1,4 +1,3 @@
-import { Feather } from "@expo/vector-icons";
 import {
   Inter_400Regular,
   Inter_500Medium,
@@ -9,7 +8,7 @@ import {
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -31,35 +30,22 @@ function RootLayoutNav() {
 }
 
 export default function RootLayout() {
-  const [interLoaded, interError] = useFonts({
+  const [fontsLoaded, fontError] = useFonts({
     Inter_400Regular,
     Inter_500Medium,
     Inter_600SemiBold,
     Inter_700Bold,
+    Feather: require("@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/Feather.ttf"),
+    feather: require("@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/Feather.ttf"),
   });
-  const [iconsLoaded, setIconsLoaded] = useState(false);
 
   useEffect(() => {
-    let cancelled = false;
-    Feather.loadFont()
-      .catch(() => {})
-      .finally(() => {
-        if (!cancelled) setIconsLoaded(true);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  const ready = (interLoaded || !!interError) && iconsLoaded;
-
-  useEffect(() => {
-    if (ready) {
+    if (fontsLoaded || fontError) {
       SplashScreen.hideAsync();
     }
-  }, [ready]);
+  }, [fontsLoaded, fontError]);
 
-  if (!ready) return null;
+  if (!fontsLoaded && !fontError) return null;
 
   return (
     <SafeAreaProvider>
