@@ -1,5 +1,6 @@
-import express, { type Express } from "express";
+import express, { type Express, type Request, type Response } from "express";
 import cors from "cors";
+import path from "path";
 import pinoHttp from "pino-http";
 import router from "./routes";
 import { logger } from "./lib/logger";
@@ -28,6 +29,10 @@ app.use(
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+app.get("/logo.png", (_req: Request, res: Response) => {
+  res.sendFile(path.resolve(__dirname, "../../../mobile/assets/images/logo.png"));
+});
 
 app.use("/api", router);
 
