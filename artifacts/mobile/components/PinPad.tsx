@@ -63,27 +63,24 @@ export default function PinPad({ length = 4, onComplete, error, onReset }: PinPa
       ) : null}
 
       <View style={styles.grid}>
-        {KEYS.map((key, idx) => (
-          <TouchableOpacity
-            key={idx}
-            style={[
-              styles.key,
-              {
-                backgroundColor: key === "" ? "transparent" : colors.card,
-                borderColor: colors.border,
-              },
-            ]}
-            onPress={() => handleKey(key)}
-            disabled={key === ""}
-            activeOpacity={0.7}
-          >
-            {key === "del" ? (
-              <Delete size={22} color={colors.primary} />
-            ) : (
-              <Text style={[styles.keyText, { color: colors.foreground }]}>{key}</Text>
-            )}
-          </TouchableOpacity>
-        ))}
+        {KEYS.map((key, idx) =>
+          key === "" ? (
+            <View key={idx} style={styles.keyPlaceholder} />
+          ) : (
+            <TouchableOpacity
+              key={idx}
+              style={[styles.key, { backgroundColor: colors.card, borderColor: colors.border }]}
+              onPress={() => handleKey(key)}
+              activeOpacity={0.7}
+            >
+              {key === "del" ? (
+                <Delete size={22} color={colors.primary} />
+              ) : (
+                <Text style={[styles.keyText, { color: colors.foreground }]}>{key}</Text>
+              )}
+            </TouchableOpacity>
+          )
+        )}
       </View>
 
       {onReset ? (
@@ -128,6 +125,7 @@ const styles = StyleSheet.create({
     fontSize: 26,
     fontFamily: "Inter_500Medium",
   },
+  keyPlaceholder: { width: 80, height: 80 },
   resetBtn: { paddingVertical: 8 },
   resetText: { fontSize: 14, fontFamily: "Inter_400Regular" },
 });

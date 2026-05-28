@@ -1,5 +1,19 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import * as Application from "expo-application";
+import { Platform } from "react-native";
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
+
+async function getDeviceId(): Promise<string> {
+  try {
+    if (Platform.OS === "ios") {
+      return (await Application.getIosIdForVendorAsync()) ?? "unknown-ios";
+    }
+    if (Platform.OS === "android") {
+      return Application.getAndroidId() ?? "unknown-android";
+    }
+  } catch {}
+  return "web";
+}
 
 const STORAGE_KEY = "re_license";
 
@@ -46,12 +60,14 @@ export function LicenseProvider({ children }: { children: React.ReactNode }) {
     async (key: string, phone: string): Promise<{ success: boolean; message: string }> => {
       setActivating(true);
       try {
+        const deviceId = await getDeviceId();
         const res = await fetch("https://admin.hajri.app/api/license_keys_approve", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             license_key: key.trim().toUpperCase(),
             phone_no: phone.trim(),
+            device_id: deviceId,
           }),
         });
         const json = (await res.json()) as {
