@@ -1,9 +1,8 @@
-import { House, Plus, Settings, Star } from "lucide-react-native";
+import { House, Plus, Settings } from "lucide-react-native";
 import { useRouter } from "expo-router";
 import React, { useState } from "react";
 import {
   FlatList,
-  Linking,
   Platform,
   StyleSheet,
   Text,
@@ -16,13 +15,11 @@ import EmptyState from "@/components/EmptyState";
 import ProjectCard from "@/components/ProjectCard";
 import { useApp } from "@/context/AppContext";
 import { useLanguage } from "@/context/LanguageContext";
-import { useLicense } from "@/context/LicenseContext";
 import { useColors } from "@/hooks/useColors";
 
 export default function HomeScreen() {
   const colors = useColors();
   const { t } = useLanguage();
-  const { isLicensed } = useLicense();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { projects: rawProjects } = useApp();
@@ -61,17 +58,6 @@ export default function HomeScreen() {
           </View>
         </View>
       </View>
-
-      {!isLicensed && (
-        <TouchableOpacity
-          onPress={() => Linking.openURL("tel:+919904643000")}
-          style={[styles.proBanner, { backgroundColor: "#C9A84C" }]}
-          activeOpacity={0.85}
-        >
-          <Star size={16} color="#fff" fill="#fff" />
-          <Text style={styles.proBannerText}>{t("upgradePro")}</Text>
-        </TouchableOpacity>
-      )}
 
       <FlatList
         data={projects}
@@ -139,21 +125,4 @@ const styles = StyleSheet.create({
   addBtnText: { fontSize: 14, fontFamily: "Inter_600SemiBold" },
   list: { padding: 16, gap: 12 },
   emptyWrap: { flex: 1, marginTop: 80 },
-  proBanner: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    marginHorizontal: 16,
-    marginTop: 12,
-    marginBottom: 4,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderRadius: 12,
-  },
-  proBannerText: {
-    flex: 1,
-    fontSize: 13,
-    fontFamily: "Inter_600SemiBold",
-    color: "#fff",
-  },
 });
