@@ -32,7 +32,7 @@ export default function TypeDeleteConfirmModal({
   onCancel,
 }: Props) {
   const colors = useColors();
-  const { verifyPin } = useAuth();
+  const { verifyPin, hasPin } = useAuth();
   const [step, setStep] = useState<"type" | "pin">("type");
   const [typed, setTyped] = useState("");
   const [error, setError] = useState("");
@@ -101,7 +101,7 @@ export default function TypeDeleteConfirmModal({
                   <Text style={[styles.btnText, { color: colors.foreground }]}>Cancel</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
-                  onPress={() => matches && setStep("pin")}
+                  onPress={() => { if (matches) { hasPin ? setStep("pin") : onConfirm(); } }}
                   disabled={!matches}
                   style={[
                     styles.btn,

@@ -25,7 +25,7 @@ export default function PinConfirmModal({
 }: Props) {
   const colors = useColors();
   const { t } = useLanguage();
-  const { verifyPin } = useAuth();
+  const { verifyPin, hasPin } = useAuth();
   const [step, setStep] = useState<"confirm" | "pin">("confirm");
   const [error, setError] = useState("");
 
@@ -72,7 +72,7 @@ export default function PinConfirmModal({
                 <Text style={[styles.btnText, { color: colors.foreground }]}>{t("cancel")}</Text>
               </TouchableOpacity>
               <TouchableOpacity
-                onPress={() => setStep("pin")}
+                onPress={() => hasPin ? setStep("pin") : onConfirm()}
                 style={[styles.btn, { backgroundColor: colors.destructive }]}
               >
                 <Text style={[styles.btnText, { color: "#fff" }]}>{confirmLabel ?? t("delete")}</Text>
