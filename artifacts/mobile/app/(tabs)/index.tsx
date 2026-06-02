@@ -13,10 +13,10 @@ export default function AuthGate() {
     if (hasPin === null) return;
     if (isAuthenticated) {
       router.replace("/home");
-    } else if (!hasPin) {
-      router.replace("/pin-setup");
-    } else {
+    } else if (hasPin) {
       router.replace("/pin-login");
+    } else {
+      router.replace("/home");
     }
   }, [hasPin, isAuthenticated]);
 
