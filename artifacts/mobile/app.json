@@ -40,12 +40,6 @@
           "photosPermission": "Allow Builder Diary to access your photos for payment proofs and document attachments."
         }
       ],
-      [
-        "expo-camera",
-        {
-          "cameraPermission": "Allow Builder Diary to use the camera to scan QR codes for sharing project data."
-        }
-      ],
       "@react-native-community/datetimepicker"
     ],
     "experiments": {

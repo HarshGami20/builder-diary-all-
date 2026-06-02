@@ -42,13 +42,13 @@ import AddUnitModal from "@/components/AddUnitModal";
 import AttachmentViewer from "@/components/AttachmentViewer";
 import EmptyState from "@/components/EmptyState";
 import PinConfirmModal from "@/components/PinConfirmModal";
-import QRShareModal from "@/components/QRShareModal";
 import TypeDeleteConfirmModal from "@/components/TypeDeleteConfirmModal";
 import { useApp } from "@/context/AppContext";
 import { useColors } from "@/hooks/useColors";
 import type { Expense, Investor, Unit } from "@/types";
 import { isoToDDMMYYYY } from "@/utils/date";
 import { buildProjectPdfHtml } from "@/utils/pdf";
+import { exportProjectBackup } from "@/utils/backup";
 
 type Tab = "units" | "expenses" | "investors";
 type UnitFilter = "all" | "sold" | "unsold";
@@ -96,7 +96,6 @@ export default function ProjectDetail() {
   const [editExpense, setEditExpense] = useState<Expense | undefined>();
   const [editInvestor, setEditInvestor] = useState<Investor | undefined>();
   const [exporting, setExporting] = useState(false);
-  const [showQRShare, setShowQRShare] = useState(false);
   const [showDeleteProject, setShowDeleteProject] = useState(false);
   const [unitSearch, setUnitSearch] = useState("");
   const [unitFilter, setUnitFilter] = useState<UnitFilter>("all");
@@ -174,9 +173,14 @@ export default function ProjectDetail() {
     router.replace("/home");
   }
 
-  function handleShareProject() {
+  async function handleShareProject() {
     if (!project) return;
-    setShowQRShare(true);
+    try {
+      const payload = await exportProject(project.id);
+      await exportProjectBackup(payload, project.name);
+    } catch {
+      Alert.alert("Error", "Could not share project file.");
+    }
   }
 
   async function handleExportPdf() {
@@ -462,12 +466,6 @@ export default function ProjectDetail() {
         onCancel={() => setShowDeleteProject(false)}
       />
 
-      <QRShareModal
-        visible={showQRShare}
-        project={{ id: project.id, name: project.name }}
-        onClose={() => setShowQRShare(false)}
-        exportProject={exportProject}
-      />
     </View>
   );
 }
