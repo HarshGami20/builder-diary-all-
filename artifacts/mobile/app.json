@@ -14,14 +14,18 @@
       "backgroundColor": "#1B4BD0"
     },
     "ios": {
-      "supportsTablet": false
+      "supportsTablet": false,
+      "bundleIdentifier": "com.builderdiary.app"
     },
     "android": {
+      "package": "com.builderdiary.app",
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/logo.png",
         "backgroundColor": "#1B4BD0"
       },
+
       "softwareKeyboardLayoutMode": "pan"
+
     },
     "web": {
       "favicon": "./assets/images/logo.png"
@@ -45,6 +49,12 @@
     ],
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "dc470f9a-d2a3-4cd3-929e-6a8601388c49"
+      }
+    },
+    "owner": "harshgami"
   }
 }
