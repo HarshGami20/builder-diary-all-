@@ -3,6 +3,7 @@ import { Platform } from "react-native";
 import * as SecureStore from "expo-secure-store";
 
 const PIN_KEY = "realestate_app_pin";
+const PIN_ENABLED_KEY = "realestate_app_pin_enabled";
 
 const store = {
   async get(key: string): Promise<string | null> {
@@ -35,6 +36,7 @@ interface AuthContextType {
   logout: () => void;
   verifyPin: (pin: string) => Promise<boolean>;
   resetPin: (newPin: string) => Promise<void>;
+  disablePin: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | null>(null);
@@ -44,13 +46,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [hasPin, setHasPin] = useState<boolean | null>(null);
 
   useEffect(() => {
-    store.get(PIN_KEY)
-      .then((pin) => setHasPin(pin !== null))
+    Promise.all([store.get(PIN_KEY), store.get(PIN_ENABLED_KEY)])
+      .then(([pinVal, pinEnabled]) => {
+        if (pinEnabled === "false") {
+          setHasPin(false);
+          setIsAuthenticated(true);
+        } else if (pinVal !== null) {
+          setHasPin(true);
+        } else {
+          setHasPin(false);
+        }
+      })
       .catch(() => setHasPin(false));
   }, []);
 
   async function setupPin(pin: string) {
     await store.set(PIN_KEY, pin);
+    await store.set(PIN_ENABLED_KEY, "true");
     setHasPin(true);
     setIsAuthenticated(true);
   }
@@ -75,10 +87,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   async function resetPin(newPin: string): Promise<void> {
     await store.set(PIN_KEY, newPin);
+    await store.set(PIN_ENABLED_KEY, "true");
+    setHasPin(true);
+  }
+
+  async function disablePin(): Promise<void> {
+    await store.remove(PIN_KEY);
+    await store.set(PIN_ENABLED_KEY, "false");
+    setHasPin(false);
+    setIsAuthenticated(true);
   }
 
   return (
-    <AuthContext.Provider value={{ isAuthenticated, hasPin, setupPin, login, logout, verifyPin, resetPin }}>
+    <AuthContext.Provider value={{ isAuthenticated, hasPin, setupPin, login, logout, verifyPin, resetPin, disablePin }}>
       {children}
     </AuthContext.Provider>
   );

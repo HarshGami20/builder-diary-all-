@@ -11,12 +11,12 @@ export default function AuthGate() {
 
   useEffect(() => {
     if (hasPin === null) return;
-    if (!hasPin) {
-      router.replace("/pin-setup");
-    } else if (!isAuthenticated) {
-      router.replace("/pin-login");
-    } else {
+    if (isAuthenticated) {
       router.replace("/home");
+    } else if (!hasPin) {
+      router.replace("/pin-setup");
+    } else {
+      router.replace("/pin-login");
     }
   }, [hasPin, isAuthenticated]);
 

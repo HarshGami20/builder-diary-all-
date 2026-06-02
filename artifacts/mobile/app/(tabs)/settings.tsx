@@ -25,6 +25,7 @@ import {
   Platform,
   ScrollView,
   StyleSheet,
+  Switch,
   Text,
   TextInput,
   TouchableOpacity,
@@ -40,14 +41,14 @@ import { useColors } from "@/hooks/useColors";
 import type { Language } from "@/i18n/translations";
 import { exportBackup, pickAndReadBackup, pickAndReadProjectBackup } from "@/utils/backup";
 
-type PinStep = "idle" | "current" | "new" | "confirm";
+type PinStep = "idle" | "current" | "new" | "confirm" | "disable";
 
 export default function Settings() {
   const colors = useColors();
   const { language, setLanguage, t } = useLanguage();
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { logout, verifyPin, resetPin } = useAuth();
+  const { logout, verifyPin, resetPin, disablePin, hasPin } = useAuth();
   const { exportData, importData, importProject } = useApp();
   const { isLicensed, licenseData, activating, freeLimits, activateLicense } = useLicense();
   const [pinStep, setPinStep] = useState<PinStep>("idle");
@@ -91,6 +92,27 @@ export default function Settings() {
     setPinStep("idle");
     setPinError("");
     Alert.alert("Success", "PIN updated successfully.");
+  }
+
+  async function handleDisablePin(pin: string) {
+    const ok = await verifyPin(pin);
+    if (!ok) {
+      setPinError("Incorrect PIN");
+      setTimeout(() => { setPinError(""); setPinStep("idle"); }, 2000);
+    } else {
+      await disablePin();
+      setPinStep("idle");
+      setPinError("");
+      Alert.alert("PIN Disabled", "PIN protection has been turned off.");
+    }
+  }
+
+  function handlePinToggle(value: boolean) {
+    if (value) {
+      setPinStep("new");
+    } else {
+      setPinStep("disable");
+    }
   }
 
   function handleLogout() {
@@ -197,11 +219,13 @@ export default function Settings() {
       current: t("enterCurrentPin"),
       new: t("enterNewPin"),
       confirm: t("confirmNewPin"),
+      disable: "Enter Current PIN",
     };
     const handlers: Record<Exclude<PinStep, "idle">, (pin: string) => void> = {
       current: handleCurrentPin,
       new: handleNewPin,
       confirm: handleConfirmPin,
+      disable: handleDisablePin,
     };
 
     return (
@@ -271,12 +295,29 @@ export default function Settings() {
 
         <Text style={[styles.sectionTitle, { color: colors.mutedForeground }]}>{t("securitySection")}</Text>
         <View style={[styles.section, { backgroundColor: colors.card, borderColor: colors.border }]}>
-          <SettingRow
-            Icon={Lock}
-            label={t("changePin")}
-            onPress={() => setPinStep("current")}
-            colors={colors}
-          />
+          <View style={styles.settingRow}>
+            <View style={[styles.settingIcon, { backgroundColor: colors.secondary }]}>
+              <ShieldCheck size={18} color={colors.primary} />
+            </View>
+            <Text style={[styles.settingLabel, { color: colors.foreground }]}>PIN Protection</Text>
+            <Switch
+              value={!!hasPin}
+              onValueChange={handlePinToggle}
+              trackColor={{ false: colors.border, true: colors.primary }}
+              thumbColor="#fff"
+            />
+          </View>
+          {hasPin && (
+            <>
+              <View style={[styles.divider, { backgroundColor: colors.border }]} />
+              <SettingRow
+                Icon={Lock}
+                label={t("changePin")}
+                onPress={() => setPinStep("current")}
+                colors={colors}
+              />
+            </>
+          )}
           <View style={[styles.divider, { backgroundColor: colors.border }]} />
           <SettingRow
             Icon={LogOut}
