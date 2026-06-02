@@ -11,7 +11,9 @@ import {
   KeyRound,
   Lock,
   LogOut,
+  Phone,
   ShieldCheck,
+  Star,
   Upload,
   X,
 } from "lucide-react-native";
@@ -21,6 +23,7 @@ import React, { useState } from "react";
 import {
   ActivityIndicator,
   Alert,
+  Linking,
   Modal,
   Platform,
   ScrollView,
@@ -438,12 +441,44 @@ export default function Settings() {
           </View>
 
           <ScrollView contentContainerStyle={styles.modalBody} keyboardShouldPersistTaps="handled">
-            <View style={[styles.modalIconWrap, { backgroundColor: "#EFF6FF" }]}>
-              <KeyRound size={36} color={colors.primary} />
+
+            {/* Pricing banner */}
+            <View style={styles.pricingCard}>
+              <View style={styles.pricingTop}>
+                <View style={styles.pricingBadge}>
+                  <Star size={12} color="#1E3A5F" fill="#1E3A5F" />
+                  <Text style={styles.pricingBadgeText}>PRO LICENSE</Text>
+                </View>
+                <View style={styles.pricingAmountRow}>
+                  <Text style={styles.pricingCurrency}>₹</Text>
+                  <Text style={styles.pricingAmount}>2,000</Text>
+                </View>
+                <Text style={styles.pricingSubtitle}>Lifetime · One-time payment</Text>
+                <View style={styles.pricingDivider} />
+                <View style={styles.pricingFeatures}>
+                  {["Unlimited projects", "Unlimited units & expenses", "Unlimited investors", "All future updates"].map((f) => (
+                    <View key={f} style={styles.pricingFeatureRow}>
+                      <Check size={14} color="#C9A84C" strokeWidth={3} />
+                      <Text style={styles.pricingFeatureText}>{f}</Text>
+                    </View>
+                  ))}
+                </View>
+              </View>
+              <TouchableOpacity
+                style={styles.pricingCallBtn}
+                onPress={() => Linking.openURL("tel:+919904643000")}
+                activeOpacity={0.85}
+              >
+                <Phone size={16} color="#1E3A5F" />
+                <Text style={styles.pricingCallText}>Call to Purchase: +91 99046 43000</Text>
+              </TouchableOpacity>
             </View>
-            <Text style={[styles.modalDesc, { color: colors.mutedForeground }]}>
-              Enter your license key and registered phone number to unlock unlimited projects, units, expenses, and investors.
-            </Text>
+
+            <View style={styles.modalDividerRow}>
+              <View style={[styles.modalDividerLine, { backgroundColor: colors.border }]} />
+              <Text style={[styles.modalDividerLabel, { color: colors.mutedForeground }]}>Already have a key?</Text>
+              <View style={[styles.modalDividerLine, { backgroundColor: colors.border }]} />
+            </View>
 
             <Text style={[styles.fieldLabel, { color: colors.mutedForeground }]}>License Key</Text>
             <TextInput
@@ -583,4 +618,100 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   activateBtnText: { fontSize: 16, fontFamily: "Inter_600SemiBold", color: "#fff" },
+
+  pricingCard: {
+    borderRadius: 16,
+    overflow: "hidden",
+    marginBottom: 24,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.12,
+    shadowRadius: 12,
+    elevation: 6,
+  },
+  pricingTop: {
+    backgroundColor: "#1E3A5F",
+    paddingHorizontal: 24,
+    paddingTop: 24,
+    paddingBottom: 20,
+    alignItems: "center",
+  },
+  pricingBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    backgroundColor: "#C9A84C",
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+    borderRadius: 20,
+    marginBottom: 16,
+  },
+  pricingBadgeText: {
+    fontSize: 11,
+    fontFamily: "Inter_700Bold",
+    color: "#1E3A5F",
+    letterSpacing: 1,
+  },
+  pricingAmountRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 2,
+  },
+  pricingCurrency: {
+    fontSize: 22,
+    fontFamily: "Inter_700Bold",
+    color: "#C9A84C",
+    marginTop: 6,
+  },
+  pricingAmount: {
+    fontSize: 52,
+    fontFamily: "Inter_700Bold",
+    color: "#fff",
+    lineHeight: 58,
+  },
+  pricingSubtitle: {
+    fontSize: 13,
+    fontFamily: "Inter_400Regular",
+    color: "rgba(255,255,255,0.65)",
+    marginTop: 2,
+    marginBottom: 20,
+  },
+  pricingDivider: {
+    width: "100%",
+    height: 1,
+    backgroundColor: "rgba(255,255,255,0.12)",
+    marginBottom: 16,
+  },
+  pricingFeatures: { width: "100%", gap: 10 },
+  pricingFeatureRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+  },
+  pricingFeatureText: {
+    fontSize: 14,
+    fontFamily: "Inter_400Regular",
+    color: "rgba(255,255,255,0.9)",
+  },
+  pricingCallBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    backgroundColor: "#C9A84C",
+    paddingVertical: 16,
+  },
+  pricingCallText: {
+    fontSize: 15,
+    fontFamily: "Inter_700Bold",
+    color: "#1E3A5F",
+  },
+  modalDividerRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    marginBottom: 20,
+  },
+  modalDividerLine: { flex: 1, height: 1 },
+  modalDividerLabel: { fontSize: 12, fontFamily: "Inter_500Medium" },
 });
