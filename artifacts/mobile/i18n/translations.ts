@@ -43,6 +43,7 @@ const translations = {
     newProject: "New Project",
     noProjectsYet: "No projects yet",
     addFirstProject: "Tap 'New Project' to start tracking your real estate projects",
+    upgradePro: "⭐ Upgrade to Pro — Unlimited projects & accounting. Call: +91 99046 43000",
 
     // Project card badges
     soldLabel: "Sold",
@@ -249,6 +250,7 @@ const translations = {
     newProject: "नया प्रोजेक्ट",
     noProjectsYet: "अभी कोई प्रोजेक्ट नहीं",
     addFirstProject: "अपने रियल एस्टेट प्रोजेक्ट ट्रैक करने के लिए 'नया प्रोजेक्ट' टैप करें",
+    upgradePro: "⭐ प्रो में अपग्रेड करें — असीमित प्रोजेक्ट और अकाउंटिंग। कॉल करें: +91 99046 43000",
 
     // Project card badges
     soldLabel: "बेचा",
@@ -455,6 +457,7 @@ const translations = {
     newProject: "નવો પ્રોજેક્ટ",
     noProjectsYet: "હજી કોઈ પ્રોજેક્ટ નથી",
     addFirstProject: "તમારા રિયલ એસ્ટેટ પ્રોજેક્ટ ટ્રૅક કરવા 'નવો પ્રોજેક્ટ' ટૅપ કરો",
+    upgradePro: "⭐ પ્રો માં અપગ્રેડ કરો — અમર્યાદિત પ્રોજેક્ટ અને એકાઉન્ટિંગ. કૉલ કરો: +91 99046 43000",
 
     // Project card badges
     soldLabel: "વેચ્યો",

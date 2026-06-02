@@ -19,8 +19,8 @@ const STORAGE_KEY = "re_license";
 
 export const FREE_LIMITS = {
   projects: 1,
-  units: 2,
-  expenses: 2,
+  units: 5,
+  expenses: 5,
   investors: 2,
 };
 
