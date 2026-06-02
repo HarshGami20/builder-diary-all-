@@ -59,7 +59,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
       })
       .catch(() => {
-        setHasPin(true);
+        setHasPin(false);
+        setIsAuthenticated(true);
       });
   }, []);
 
