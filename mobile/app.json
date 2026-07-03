@@ -1,0 +1,61 @@
+{
+  "expo": {
+    "name": "Builder Diary",
+    "slug": "mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/logo.png",
+    "scheme": "mobile",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/images/logo.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#1B4BD0"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.builderdiary.app"
+    },
+    "android": {
+      "package": "com.builderdiary.app",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/logo.png",
+        "backgroundColor": "#1B4BD0"
+      },
+
+      "softwareKeyboardLayoutMode": "pan"
+
+    },
+    "web": {
+      "favicon": "./assets/images/logo.png"
+    },
+    "plugins": [
+      [
+        "expo-router",
+        {
+          "origin": false
+        }
+      ],
+      "expo-web-browser",
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow Builder Diary to access your photos for payment proofs and document attachments."
+        }
+      ],
+      "@react-native-community/datetimepicker"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "extra": {
+      "apiUrl": "http://localhost:8080/api",
+      "eas": {
+        "projectId": "dc470f9a-d2a3-4cd3-929e-6a8601388c49"
+      }
+    },
+    "owner": "harshgami"
+  }
+}

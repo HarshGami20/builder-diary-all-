@@ -1,0 +1,193 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  phone     String   @unique
+  name      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  ownedProjects Project[]       @relation("ProjectOwner")
+  memberships   ProjectMember[]
+  refreshTokens RefreshToken[]
+}
+
+model OtpSession {
+  id        String   @id @default(cuid())
+  phone     String
+  otpHash   String
+  expiresAt DateTime
+  attempts  Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([phone])
+}
+
+model RefreshToken {
+  id        String   @id @default(cuid())
+  userId    String
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+enum ProjectRole {
+  OWNER
+  EDITOR
+  VIEWER
+}
+
+enum ShareStatus {
+  PENDING
+  ACCEPTED
+  REVOKED
+}
+
+model Project {
+  id          String    @id
+  ownerId     String
+  name        String
+  numUnits    Int
+  location    String
+  startDate   String
+  projectType String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+
+  owner     User            @relation("ProjectOwner", fields: [ownerId], references: [id])
+  members   ProjectMember[]
+  units     Unit[]
+  expenses  Expense[]
+  investors Investor[]
+
+  @@index([ownerId])
+  @@index([updatedAt])
+}
+
+model ProjectMember {
+  id           String      @id @default(cuid())
+  projectId    String
+  userId       String?
+  invitedPhone String
+  role         ProjectRole @default(EDITOR)
+  status       ShareStatus @default(PENDING)
+  invitedById  String
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user    User?   @relation(fields: [userId], references: [id])
+
+  @@unique([projectId, invitedPhone])
+  @@index([userId])
+  @@index([invitedPhone])
+  @@index([status])
+}
+
+model Unit {
+  id             String    @id
+  projectId      String
+  title          String
+  price          Float
+  status         String?
+  customerName   String?
+  customerNumber String?
+  customerRef    String?
+  updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime?
+
+  project  Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  payments Payment[]
+
+  @@index([projectId])
+  @@index([updatedAt])
+}
+
+model Payment {
+  id        String    @id
+  unitId    String
+  amount    Float
+  date      String
+  method    String?
+  proofUri  String?
+  note      String?
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  unit Unit @relation(fields: [unitId], references: [id], onDelete: Cascade)
+
+  @@index([unitId])
+  @@index([updatedAt])
+}
+
+model Expense {
+  id          String    @id
+  projectId   String
+  title       String
+  category    String
+  date        String
+  amount      Float
+  note        String?
+  documentUri String?
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+  @@index([updatedAt])
+}
+
+model Investor {
+  id        String    @id
+  projectId String
+  name      String
+  amount    Float
+  date      String
+  note      String?
+  proofUri  String?
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+  @@index([updatedAt])
+}
+
+model DeletedRecord {
+  id         String   @id @default(cuid())
+  entityType String
+  entityId   String
+  userId     String
+  deletedAt  DateTime @default(now())
+
+  @@unique([entityType, entityId])
+  @@index([userId, deletedAt])
+}
+
+model AppUpdate {
+  id              String   @id @default(cuid())
+  minVersion      String
+  latestVersion   String
+  forceUpdate     Boolean  @default(false)
+  cancellable     Boolean  @default(true)
+  releaseNotes    String?
+  androidStoreUrl String?
+  iosStoreUrl     String?
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}

@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <!-- SEO Meta Tags -->
+  <title>Builder Diary — Premium Offline Real Estate & Construction Project Tracker</title>
+  <meta name="description" content="Secure, offline-first construction and real estate ledger for builders, developers, and contractors. Track projects, units, payments, expenses, and investors in English, Hindi, and Gujarati.">
+  <meta name="keywords" content="builder diary, construction ledger, real estate tracker, offline builder app, project manager, builder register, gujarati builder app, hindi builder app">
+  <meta name="author" content="Builder Diary Team">
+  
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Builder Diary — Premium Real Estate & Construction Tracker">
+  <meta property="og:description" content="100% secure, offline-first construction project ledger. Track units, payments, expenses, and funding locally on your device.">
+  <meta property="og:image" content="assets/logo.png">
+  
+  <!-- Twitter -->
+  <meta property="twitter:card" content="summary_large_image">
+  <meta property="twitter:title" content="Builder Diary — Construction Ledger">
+  <meta property="twitter:description" content="Local-first mobile app for builders. Secure PIN protection, offline data, backup exports, and multi-language support.">
+  
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="assets/icon.png">
+  
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Glow Blobs for Aesthetics -->
+  <div class="glow-blob blob-1"></div>
+  <div class="glow-blob blob-2"></div>
+
+  <!-- Header Navigation -->
+  <header id="main-header">
+    <div class="container header-container">
+      <a href="#" class="logo" id="header-logo-link">
+        <img src="assets/icon.png" alt="Builder Diary Logo" id="header-logo-img">
+        <span>Builder Diary</span>
+      </a>
+      
+      <nav class="nav-links" id="header-nav-menu">
+        <a href="#features" class="nav-link" id="nav-link-features">Features</a>
+        <a href="#demo" class="nav-link" id="nav-link-demo">Live Demo</a>
+        <a href="#privacy" class="nav-link" id="nav-link-privacy">Privacy First</a>
+        <a href="#licensing" class="nav-link" id="nav-link-licensing">Pricing</a>
+      </nav>
+      
+      <div class="nav-actions">
+        <!-- Theme Toggle -->
+        <button class="theme-switch" id="theme-toggle-btn" aria-label="Toggle theme">
+          <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+        </button>
+        
+        <!-- Call to Action -->
+        <a href="#licensing" class="btn btn-secondary btn-icon" id="header-cta-download" aria-label="Get App">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+        </a>
+        
+        <!-- Mobile Menu Toggle -->
+        <button class="menu-toggle" id="mobile-menu-toggle" aria-label="Open navigation menu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero" id="hero-section">
+    <div class="container hero-grid">
+      <div class="hero-content">
+        <span class="badge" id="hero-badge">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          100% Local & Offline Tracker
+        </span>
+        
+        <h1 class="hero-title" id="hero-title-main">
+          Ditch the Paper Diary.<br>
+          <span class="text-gradient">Track Projects Locally.</span>
+        </h1>
+        
+        <p class="hero-description" id="hero-desc-text">
+          Builder Diary is a premium, localized, and ultra-secure mobile app crafted specifically for Indian real estate builders, contractors, and developers. No servers, no leaks—your construction financials stay private on your phone.
+        </p>
+        
+        <div class="hero-ctas">
+          <a href="#licensing" class="btn btn-primary" id="hero-cta-btn-primary">
+            Get License Key
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </a>
+          <a href="#demo" class="btn btn-secondary" id="hero-cta-btn-secondary">
+            Try Live Demo
+          </a>
+        </div>
+        
+        <div class="hero-stats">
+          <div class="stat-item" id="stat-offline">
+            <h3>100%</h3>
+            <p>Offline Privacy</p>
+          </div>
+          <div class="stat-item" id="stat-languages">
+            <h3>3</h3>
+            <p>Languages</p>
+          </div>
+          <div class="stat-item" id="stat-price">
+            <h3>₹0</h3>
+            <p>Free Trial</p>
+          </div>
+        </div>
+      </div>
+      
+      <div class="hero-mockup-wrapper" id="hero-mockup-wrapper">
+        <!-- CSS Phone Mockup -->
+        <div class="phone-mockup" id="hero-phone-mockup">
+          <div class="phone-glare"></div>
+          
+          <div class="phone-screen" id="hero-phone-screen">
+            <!-- Simulated App Status Bar -->
+            <div class="sim-status-bar">
+              <span>9:41</span>
+              <div class="sim-status-icons">
+                <!-- Signal -->
+                <svg class="sim-status-icon" viewBox="0 0 24 24"><path d="M2 22h20V2z"/></svg>
+                <!-- Wifi -->
+                <svg class="sim-status-icon" viewBox="0 0 24 24"><path d="M12 21l-12-12c4.4-4.4 11.6-4.4 16 0z"/></svg>
+                <!-- Battery -->
+                <svg class="sim-status-icon" viewBox="0 0 24 24"><path d="M17 5H3a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z M21 9h2v6h-2z"/></svg>
+              </div>
+            </div>
+            
+            <!-- App Header -->
+            <div class="sim-app-header">
+              <div class="sim-app-title">
+                <div class="sim-app-title-dot"></div>
+                <span id="hero-phone-app-title-text">Builder Diary</span>
+              </div>
+              <div class="sim-header-actions">
+                <span class="sim-lang-selector" id="hero-phone-lang-badge">EN</span>
+                <!-- Settings Icon -->
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4B5563" stroke-width="2.5"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+              </div>
+            </div>
+            
+            <!-- Subtitle/Meta bar -->
+            <div class="sim-proj-meta-bar" id="hero-phone-meta" style="display:none;"></div>
+            
+            <!-- App Scrollable Content (Inside mockup) -->
+            <div class="sim-app-content" id="hero-phone-app-content-area">
+              <!-- Rendered Dynamically via JS -->
+            </div>
+            
+            <!-- App Footer -->
+            <div class="sim-app-footer" id="hero-phone-app-footer-bar">
+              <div class="sim-footer-btn active" id="sim-footer-tab-home">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                <span>Projects</span>
+              </div>
+              <div class="sim-footer-btn" id="sim-footer-tab-activity">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                <span>Activity</span>
+              </div>
+              <div class="sim-footer-btn" id="sim-footer-tab-settings">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                <span>Settings</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Grid Section -->
+  <section class="section-padding features" id="features">
+    <div class="container">
+      <div class="section-header">
+        <span class="badge" id="features-badge">Key Capabilities</span>
+        <h2 id="features-title">Engineered for Busy Developers</h2>
+        <p id="features-subtitle">
+          Everything you need to track real estate financials and inventory, built directly into a lightweight offline mobile interface.
+        </p>
+      </div>
+      
+      <div class="features-grid" id="features-grid-container">
+        
+        <!-- Feature 1: Project Mgmt -->
+        <div class="feature-card" id="feature-card-project">
+          <div class="feature-icon-wrapper">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+              <polyline points="9 22 9 12 15 12 15 22"></polyline>
+            </svg>
+          </div>
+          <h3>Project Organizers</h3>
+          <p>
+            Track multiple housing societies, commercial properties, or plots simultaneously. Track locations, unit capacities, start dates, and customized project types.
+          </p>
+        </div>
+
+        <!-- Feature 2: Unit Tracker -->
+        <div class="feature-card" id="feature-card-unit">
+          <div class="feature-icon-wrapper">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="9"></rect>
+              <rect x="14" y="3" width="7" height="5"></rect>
+              <rect x="14" y="12" width="7" height="9"></rect>
+              <rect x="3" y="16" width="7" height="5"></rect>
+            </svg>
+          </div>
+          <h3>Unit Inventory & Sales</h3>
+          <p>
+            Check status (Sold vs Unsold) of flats, shops, or offices. Save buyer details, contact numbers, broker references, and negotiated sale prices in a single grid.
+          </p>
+        </div>
+
+        <!-- Feature 3: Payment History -->
+        <div class="feature-card" id="feature-card-payment">
+          <div class="feature-icon-wrapper">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="1" x2="12" y2="23"></line>
+              <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+            </svg>
+          </div>
+          <h3>Payment Proof Logs</h3>
+          <p>
+            Log every installment received. Record date, payment method (Cash, UPI, Cheque), and attach proof photos like bank receipts or check scans.
+          </p>
+        </div>
+
+        <!-- Feature 4: Expenses Ledger -->
+        <div class="feature-card" id="feature-card-expense">
+          <div class="feature-icon-wrapper">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="16" y1="13" x2="8" y2="13"></line>
+              <line x1="16" y1="17" x2="8" y2="17"></line>
+              <polyline points="10 9 9 9 8 9"></polyline>
+            </svg>
+          </div>
+          <h3>Expense Tracking</h3>
+          <p>
+            Track material costs, labor wages, contractor bills, and government approvals. Attach receipts directly to expenses to prevent misplacing paper documents.
+          </p>
+        </div>
+
+        <!-- Feature 5: Multi-language -->
+        <div class="feature-card" id="feature-card-lang">
+          <div class="feature-icon-wrapper">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+            </svg>
+          </div>
+          <h3>Local Languages</h3>
+          <p>
+            Switch instantly between English, Hindi (हिंदी), and Gujarati (ગુજરાતી) UI. Perfect for site supervisors, builders, and accountants alike.
+          </p>
+        </div>
+
+        <!-- Feature 6: PIN Lock -->
+        <div class="feature-card" id="feature-card-pin">
+          <div class="feature-icon-wrapper">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+          </div>
+          <h3>PIN Protection</h3>
+          <p>
+            Keep your business details confidential. A secure 4-digit PIN locks the application when idle, ensuring your phone's privacy is locked down.
+          </p>
+        </div>
+        
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Live Demo Section -->
+  <section class="section-padding showcase" id="demo">
+    <div class="container">
+      <div class="section-header">
+        <span class="badge" id="demo-badge">Interactive App Tour</span>
+        <h2 id="demo-title">Experience the Interface</h2>
+        <p id="demo-subtitle">
+          Click the features below to control the phone mockup and see exactly how Builder Diary operates in real-time.
+        </p>
+      </div>
+      
+      <div class="showcase-layout">
+        <!-- Interactive Navigation Options -->
+        <div class="showcase-menu" id="showcase-tabs-menu">
+          
+          <!-- Tab 1 -->
+          <div class="showcase-tab active" data-screen="pin" id="tab-opt-pin">
+            <div class="tab-icon-wrap">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+            </div>
+            <div>
+              <h3>Secure PIN Login</h3>
+              <p>Simulate logging into the app with a secure 4-digit passcode protection.</p>
+            </div>
+          </div>
+
+          <!-- Tab 2 -->
+          <div class="showcase-tab" data-screen="projects" id="tab-opt-projects">
+            <div class="tab-icon-wrap">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+            </div>
+            <div>
+              <h3>Projects Directory</h3>
+              <p>View home dashboard listing active real estate projects with counts.</p>
+            </div>
+          </div>
+
+          <!-- Tab 3 -->
+          <div class="showcase-tab" data-screen="units" id="tab-opt-units">
+            <div class="tab-icon-wrap">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="7" height="9"></rect><rect x="14" y="3" width="7" height="5"></rect><rect x="14" y="12" width="7" height="9"></rect><rect x="3" y="16" width="7" height="5"></rect></svg>
+            </div>
+            <div>
+              <h3>Unit Bookings</h3>
+              <p>Browse individual flat/shop inventories, sale amounts, and outstanding balance dues.</p>
+            </div>
+          </div>
+
+          <!-- Tab 4 -->
+          <div class="showcase-tab" data-screen="expenses" id="tab-opt-expenses">
+            <div class="tab-icon-wrap">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+            </div>
+            <div>
+              <h3>Expense Ledger</h3>
+              <p>Inspect project expenses split by material purchases, labor salaries, and land costs.</p>
+            </div>
+          </div>
+
+          <!-- Tab 5 -->
+          <div class="showcase-tab" data-screen="investors" id="tab-opt-investors">
+            <div class="tab-icon-wrap">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+            </div>
+            <div>
+              <h3>Investor Funding</h3>
+              <p>Track direct developer financing and external seed capitals per project.</p>
+            </div>
+          </div>
+          
+        </div>
+
+        <!-- The Showcase Phone Mockup Target -->
+        <div class="showcase-preview-column" id="showcase-preview-col">
+          <span class="showcase-mockup-badge">LIVE SIMULATION</span>
+          <div class="phone-mockup" id="showcase-phone-mockup">
+            <div class="phone-glare"></div>
+            
+            <div class="phone-screen" id="showcase-phone-screen">
+              <!-- Simulated App Status Bar -->
+              <div class="sim-status-bar">
+                <span>9:41</span>
+                <div class="sim-status-icons">
+                  <svg class="sim-status-icon" viewBox="0 0 24 24"><path d="M2 22h20V2z"/></svg>
+                  <svg class="sim-status-icon" viewBox="0 0 24 24"><path d="M12 21l-12-12c4.4-4.4 11.6-4.4 16 0z"/></svg>
+                  <svg class="sim-status-icon" viewBox="0 0 24 24"><path d="M17 5H3a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z M21 9h2v6h-2z"/></svg>
+                </div>
+              </div>
+              
+              <!-- App Header -->
+              <div class="sim-app-header">
+                <div class="sim-app-title">
+                  <div class="sim-app-title-dot"></div>
+                  <span id="showcase-app-title-text">Builder Diary</span>
+                </div>
+                <div class="sim-header-actions">
+                  <span class="sim-lang-selector" id="showcase-lang-badge" style="cursor:pointer;">EN</span>
+                  <!-- Settings Icon -->
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4B5563" stroke-width="2.5"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                </div>
+              </div>
+              
+              <!-- Subtitle/Meta bar -->
+              <div class="sim-proj-meta-bar" id="showcase-phone-meta" style="display:none;"></div>
+              
+              <!-- App Scrollable Content (Inside mockup) -->
+              <div class="sim-app-content" id="showcase-app-content-area">
+                <!-- Rendered dynamically -->
+              </div>
+              
+              <!-- App Footer -->
+              <div class="sim-app-footer" id="showcase-app-footer-bar">
+                <div class="sim-footer-btn active" id="showcase-footer-tab-home">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                  <span>Projects</span>
+                </div>
+                <div class="sim-footer-btn" id="showcase-footer-tab-activity">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                  <span>Activity</span>
+                </div>
+                <div class="sim-footer-btn" id="showcase-footer-tab-settings">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                  <span>Settings</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  </section>
+
+  <!-- App Screens Gallery Section -->
+  <section class="section-padding gallery-section" id="screens-gallery">
+    <div class="container">
+      <div class="section-header">
+        <span class="badge" id="gallery-badge">App Screenshots</span>
+        <h2>A Tour of Every Screen</h2>
+        <p>Explore the complete set of primary mobile screens from the Builder Diary application.</p>
+      </div>
+      
+      <div class="gallery-slider-container" id="gallery-slider-wrap">
+        
+        <!-- Screen 1: PIN Login -->
+        <div class="gallery-card" id="gallery-card-pin-login">
+          <div class="phone-mockup mini-mockup" id="gal-phone-pin-login">
+            <div class="phone-glare"></div>
+            <div class="phone-screen">
+              <div class="sim-status-bar">
+                <span>9:41</span>
+                <div class="sim-status-icons">
+                  <svg class="sim-status-icon" viewBox="0 0 24 24"><path d="M2 22h20V2z"/></svg>
+                  <svg class="sim-status-icon" viewBox="0 0 24 24"><path d="M12 21l-12-12c4.4-4.4 11.6-4.4 16 0z"/></svg>
+                  <svg class="sim-status-icon" viewBox="0 0 24 24"><path d="M17 5H3a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z M21 9h2v6h-2z"/></svg>
+                </div>
+              </div>
+              <div class="sim-app-header" style="display:none;"></div>
+              <div class="sim-app-content gal-content-area" id="gal-phone-pin-login-app-content-area" style="padding:12px 6px;"></div>
+            </div>
+          </div>
+          <div class="gallery-card-info">
+            <h4>1. PIN Login</h4>
+            <p>Secure lock screen protecting local data with a circular passcode pad.</p>
+          </div>
+        </div>
+
+        <!-- Screen 2: PIN Setup -->
+        <div class="gallery-card" id="gallery-card-pin-setup">
+          <div class="phone-mockup mini-mockup" id="gal-phone-pin-setup">
+            <div class="phone-glare"></div>
+            <div class="phone-screen">
+              <div class="sim-status-bar">
+                <span>9:41</span>
+                <div class="sim-status-icons">
+                  <svg class="sim-status-icon" viewBox="0 0 24 24"><path d="M2 22h20V2z"/></svg>
+                  <svg class="sim-status-icon" viewBox="0 0 24 24"><path d="M12 21l-12-12c4.4-4.4 11.6-4.4 16 0z"/></svg>
+                  <svg class="sim-status-icon" viewBox="0 0 24 24"><path d="M17 5H3a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z M21 9h2v6h-2z"/></svg>
+                </div>
+              </div>
+              <div class="sim-app-header" style="display:none;"></div>
+              <div class="sim-app-content gal-content-area" id="gal-phone-pin-setup-app-content-area" style="padding:12px 6px;"></div>
+            </div>
+          </div>
+          <div class="gallery-card-info">
+            <h4>2. PIN Setup</h4>
+            <p>First-time initialization flow to create and verify a secure 4-digit code.</p>
+          </div>
+        </div>
+
+        <!-- Screen 3: Home Dashboard -->
+        <div class="gallery-card" id="gallery-card-home">
+          <div class="phone-mockup mini-mockup" id="gal-phone-home">
+            <div class="phone-glare"></div>
+            <div class="phone-screen">
+              <div class="sim-status-bar">
+                <span>9:41</span>
+                <div class="sim-status-icons">
+                  <svg class="sim-status-icon" viewBox="0 0 24 24"><path d="M2 22h20V2z"/></svg>
+                  <svg class="sim-status-icon" viewBox="0 0 24 24"><path d="M12 21l-12-12c4.4-4.4 11.6-4.4 16 0z"/></svg>
+                  <svg class="sim-status-icon" viewBox="0 0 24 24"><path d="M17 5H3a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z M21 9h2v6h-2z"/></svg>
+                </div>
+              </div>
+              <div class="sim-app-header" id="gal-phone-home-app-header">
+                <div class="sim-app-title">
+                  <div class="sim-app-title-dot"></div>
+                  <span class="gal-translate-title" id="gal-phone-home-app-title-text">Builder Diary</span>
+                </div>
+                <div class="sim-header-actions">
+                  <span class="sim-lang-selector gal-lang-badge" id="gal-phone-home-lang-badge">EN</span>
+                </div>
+              </div>
+              <div class="sim-app-content gal-content-area" id="gal-phone-home-app-content-area"></div>
+              <div class="sim-app-footer" id="gal-phone-home-app-footer-bar">
+                <div class="sim-footer-btn active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg></div>
+                <div class="sim-footer-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg></div>
+                <div class="sim-footer-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></div>
+              </div>
+            </div>
+          </div>
+          <div class="gallery-card-info">
+            <h4>3. Projects Dashboard</h4>
+            <p>Shows active properties list with units sold, start dates, and financial progress.</p>
+          </div>
+        </div>
+
+        <!-- Screen 4: Project Details (Units) -->
+        <div class="gallery-card" id="gallery-card-proj-units">
+          <div class="phone-mockup mini-mockup" id="gal-phone-proj-units">
+            <div class="phone-glare"></div>
+            <div class="phone-screen">
+              <div class="sim-status-bar" style="background-color: var(--primary); color: #fff; border-bottom-color: rgba(255,255,255,0.15)">
+                <span>9:41</span>
+                <div class="sim-status-icons">
+                  <svg class="sim-status-icon" viewBox="0 0 24 24"><path d="M2 22h20V2z"/></svg>
+                  <svg class="sim-status-icon" viewBox="0 0 24 24"><path d="M12 21l-12-12c4.4-4.4 11.6-4.4 16 0z"/></svg>
+                  <svg class="sim-status-icon" viewBox="0 0 24 24"><path d="M17 5H3a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z M21 9h2v6h-2z"/></svg>
+                </div>
+              </div>
+              <div class="sim-app-header orange" id="gal-phone-proj-units-app-header">
+                <div class="sim-app-title">
+                  <span class="gal-translate-title" id="gal-phone-proj-units-app-title-text">Shreemad Heights</span>
+                </div>
+                <div class="sim-header-actions">
+                  <span class="sim-lang-selector gal-lang-badge" id="gal-phone-proj-units-lang-badge">EN</span>
+                </div>
+              </div>
+              <div class="sim-proj-meta-bar" id="gal-phone-proj-units-meta"></div>
+              <div class="sim-app-content gal-content-area" id="gal-phone-proj-units-app-content-area" style="background-color: var(--primary); padding-top:0;"></div>
+            </div>
+          </div>
+          <div class="gallery-card-info">
+            <h4>4. Project Details (Units)</h4>
+            <p>Premium orange header with swipe stats cards, active tabs, and unit list.</p>
+          </div>
+        </div>
+
+        <!-- Screen 5: Project Details (Expenses) -->
+        <div class="gallery-card" id="gallery-card-proj-expenses">
+          <div class="phone-mockup mini-mockup" id="gal-phone-proj-expenses">
+            <div class="phone-glare"></div>
+            <div class="phone-screen">
+              <div class="sim-status-bar" style="background-color: var(--primary); color: #fff; border-bottom-color: rgba(255,255,255,0.15)">
+                <span>9:41</span>
+                <div class="sim-status-icons">
+                  <svg class="sim-status-icon" viewBox="0 0 24 24"><path d="M2 22h20V2z"/></svg>
+                  <svg class="sim-status-icon" viewBox="0 0 24 24"><path d="M12 21l-12-12c4.4-4.4 11.6-4.4 16 0z"/></svg>
+                  <svg class="sim-status-icon" viewBox="0 0 24 24"><path d="M17 5H3a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z M21 9h2v6h-2z"/></svg>
+                </div>
+              </div>
+              <div class="sim-app-header orange" id="gal-phone-proj-expenses-app-header">
+                <div class="sim-app-title">
+                  <span class="gal-translate-title" id="gal-phone-proj-expenses-app-title-text">Shreemad Heights</span>
+                </div>
+                <div class="sim-header-actions">
+                  <span class="sim-lang-selector gal-lang-badge" id="gal-phone-proj-expenses-lang-badge">EN</span>
+                </div>
+              </div>
+              <div class="sim-proj-meta-bar" id="gal-phone-proj-expenses-meta"></div>
+              <div class="sim-app-content gal-content-area" id="gal-phone-proj-expenses-app-content-area" style="background-color: var(--primary); padding-top:0;"></div>
+            </div>
+          </div>
+          <div class="gallery-card-info">
+            <h4>5. Project Ledger (Expenses)</h4>
+            <p>Tracks material bills and contractor logs under the project expenses tab.</p>
+          </div>
+        </div>
+
+        <!-- Screen 6: Project Details (Investors) -->
+        <div class="gallery-card" id="gallery-card-proj-investors">
+          <div class="phone-mockup mini-mockup" id="gal-phone-proj-investors">
+            <div class="phone-glare"></div>
+            <div class="phone-screen">
+              <div class="sim-status-bar" style="background-color: var(--primary); color: #fff; border-bottom-color: rgba(255,255,255,0.15)">
+                <span>9:41</span>
+                <div class="sim-status-icons">
+                  <svg class="sim-status-icon" viewBox="0 0 24 24"><path d="M2 22h20V2z"/></svg>
+                  <svg class="sim-status-icon" viewBox="0 0 24 24"><path d="M12 21l-12-12c4.4-4.4 11.6-4.4 16 0z"/></svg>
+                  <svg class="sim-status-icon" viewBox="0 0 24 24"><path d="M17 5H3a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z M21 9h2v6h-2z"/></svg>
+                </div>
+              </div>
+              <div class="sim-app-header orange" id="gal-phone-proj-investors-app-header">
+                <div class="sim-app-title">
+                  <span class="gal-translate-title" id="gal-phone-proj-investors-app-title-text">Shreemad Heights</span>
+                </div>
+                <div class="sim-header-actions">
+                  <span class="sim-lang-selector gal-lang-badge" id="gal-phone-proj-investors-lang-badge">EN</span>
+                </div>
+              </div>
+              <div class="sim-proj-meta-bar" id="gal-phone-proj-investors-meta"></div>
+              <div class="sim-app-content gal-content-area" id="gal-phone-proj-investors-app-content-area" style="background-color: var(--primary); padding-top:0;"></div>
+            </div>
+          </div>
+          <div class="gallery-card-info">
+            <h4>6. Partner Shares (Investors)</h4>
+            <p>Logs direct developer funding shares and investor capital inputs.</p>
+          </div>
+        </div>
+
+        <!-- Screen 7: Unit Details -->
+        <div class="gallery-card" id="gallery-card-unit-details">
+          <div class="phone-mockup mini-mockup" id="gal-phone-unit-details">
+            <div class="phone-glare"></div>
+            <div class="phone-screen">
+              <div class="sim-status-bar" style="background-color: var(--primary); color: #fff; border-bottom-color: rgba(255,255,255,0.15)">
+                <span>9:41</span>
+                <div class="sim-status-icons">
+                  <svg class="sim-status-icon" viewBox="0 0 24 24"><path d="M2 22h20V2z"/></svg>
+                  <svg class="sim-status-icon" viewBox="0 0 24 24"><path d="M12 21l-12-12c4.4-4.4 11.6-4.4 16 0z"/></svg>
+                  <svg class="sim-status-icon" viewBox="0 0 24 24"><path d="M17 5H3a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z M21 9h2v6h-2z"/></svg>
+                </div>
+              </div>
+              <div class="sim-app-header orange" id="gal-phone-unit-details-app-header">
+                <div class="sim-app-title">
+                  <span class="gal-translate-title" id="gal-phone-unit-details-app-title-text">Flat A-101</span>
+                </div>
+                <div class="sim-header-actions">
+                  <span class="sim-lang-selector gal-lang-badge" id="gal-phone-unit-details-lang-badge">EN</span>
+                </div>
+              </div>
+              <div class="sim-app-content gal-content-area" id="gal-phone-unit-details-app-content-area" style="background-color: var(--primary); padding-top:4px;"></div>
+            </div>
+          </div>
+          <div class="gallery-card-info">
+            <h4>7. Unit Details</h4>
+            <p>Detailed view of client bookings, progress charts, and payment logs.</p>
+          </div>
+        </div>
+
+        <!-- Screen 8: Activity Log -->
+        <div class="gallery-card" id="gallery-card-activity-log">
+          <div class="phone-mockup mini-mockup" id="gal-phone-activity-log">
+            <div class="phone-glare"></div>
+            <div class="phone-screen">
+              <div class="sim-status-bar">
+                <span>9:41</span>
+                <div class="sim-status-icons">
+                  <svg class="sim-status-icon" viewBox="0 0 24 24"><path d="M2 22h20V2z"/></svg>
+                  <svg class="sim-status-icon" viewBox="0 0 24 24"><path d="M12 21l-12-12c4.4-4.4 11.6-4.4 16 0z"/></svg>
+                  <svg class="sim-status-icon" viewBox="0 0 24 24"><path d="M17 5H3a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z M21 9h2v6h-2z"/></svg>
+                </div>
+              </div>
+              <div class="sim-app-header" id="gal-phone-activity-log-app-header">
+                <div class="sim-app-title">
+                  <div class="sim-app-title-dot"></div>
+                  <span class="gal-translate-title" id="gal-phone-activity-log-app-title-text">Builder Diary</span>
+                </div>
+                <div class="sim-header-actions">
+                  <span class="sim-lang-selector gal-lang-badge" id="gal-phone-activity-log-lang-badge">EN</span>
+                </div>
+              </div>
+              <div class="sim-app-content gal-content-area" id="gal-phone-activity-log-app-content-area"></div>
+              <div class="sim-app-footer" id="gal-phone-activity-log-app-footer-bar">
+                <div class="sim-footer-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg></div>
+                <div class="sim-footer-btn active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg></div>
+                <div class="sim-footer-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></div>
+              </div>
+            </div>
+          </div>
+          <div class="gallery-card-info">
+            <h4>8. Activity Log</h4>
+            <p>Chronological feed tracking all entries, payments, and expense edits.</p>
+          </div>
+        </div>
+
+        <!-- Screen 9: Settings Screen -->
+        <div class="gallery-card" id="gallery-card-settings">
+          <div class="phone-mockup mini-mockup" id="gal-phone-settings">
+            <div class="phone-glare"></div>
+            <div class="phone-screen">
+              <div class="sim-status-bar">
+                <span>9:41</span>
+                <div class="sim-status-icons">
+                  <svg class="sim-status-icon" viewBox="0 0 24 24"><path d="M2 22h20V2z"/></svg>
+                  <svg class="sim-status-icon" viewBox="0 0 24 24"><path d="M12 21l-12-12c4.4-4.4 11.6-4.4 16 0z"/></svg>
+                  <svg class="sim-status-icon" viewBox="0 0 24 24"><path d="M17 5H3a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z M21 9h2v6h-2z"/></svg>
+                </div>
+              </div>
+              <div class="sim-app-header" id="gal-phone-settings-app-header">
+                <div class="sim-app-title">
+                  <div class="sim-app-title-dot"></div>
+                  <span class="gal-translate-title" id="gal-phone-settings-app-title-text">Builder Diary</span>
+                </div>
+                <div class="sim-header-actions">
+                  <span class="sim-lang-selector gal-lang-badge" id="gal-phone-settings-lang-badge">EN</span>
+                </div>
+              </div>
+              <div class="sim-app-content gal-content-area" id="gal-phone-settings-app-content-area"></div>
+              <div class="sim-app-footer" id="gal-phone-settings-app-footer-bar">
+                <div class="sim-footer-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg></div>
+                <div class="sim-footer-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg></div>
+                <div class="sim-footer-btn active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></div>
+              </div>
+            </div>
+          </div>
+          <div class="gallery-card-info">
+            <h4>9. Settings</h4>
+            <p>Control panel managing backup keys, PIN codes, UI language, and databases.</p>
+          </div>
+        </div>
+
+        <!-- Screen 10: About & Privacy -->
+        <div class="gallery-card" id="gallery-card-info">
+          <div class="phone-mockup mini-mockup" id="gal-phone-info">
+            <div class="phone-glare"></div>
+            <div class="phone-screen">
+              <div class="sim-status-bar">
+                <span>9:41</span>
+                <div class="sim-status-icons">
+                  <svg class="sim-status-icon" viewBox="0 0 24 24"><path d="M2 22h20V2z"/></svg>
+                  <svg class="sim-status-icon" viewBox="0 0 24 24"><path d="M12 21l-12-12c4.4-4.4 11.6-4.4 16 0z"/></svg>
+                  <svg class="sim-status-icon" viewBox="0 0 24 24"><path d="M17 5H3a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z M21 9h2v6h-2z"/></svg>
+                </div>
+              </div>
+              <div class="sim-app-header" id="gal-phone-info-app-header">
+                <div class="sim-app-title">
+                  <span class="gal-translate-title" id="gal-phone-info-app-title-text">About & Privacy</span>
+                </div>
+                <div class="sim-header-actions">
+                  <span class="sim-lang-selector gal-lang-badge" id="gal-phone-info-lang-badge">EN</span>
+                </div>
+              </div>
+              <div class="sim-app-content gal-content-area" id="gal-phone-info-app-content-area"></div>
+            </div>
+          </div>
+          <div class="gallery-card-info">
+            <h4>10. About & Privacy</h4>
+            <p>Offline architecture statement detailing per-device licensing and SQLite storage.</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Privacy First Section -->
+  <section class="section-padding privacy" id="privacy">
+    <div class="glow-blob blob-2" style="background-color: var(--primary); opacity: 0.15; right: auto; left: -100px;"></div>
+    <div class="container privacy-grid">
+      <div class="privacy-content">
+        <span class="badge" id="privacy-badge" style="background-color:rgba(255,87,34,0.15); color:var(--primary);">Zero Cloud Reliance</span>
+        <h2>Your Data Stays On Your Device</h2>
+        <p style="color: var(--neutral-400); font-size: 16px;">
+          Builder Diary uses local SQLite storage directly on your phone. No servers, no APIs, and no cloud-sync systems mean that nobody—not even us—can ever view your properties, transaction histories, or buyer details.
+        </p>
+        
+        <div class="privacy-features">
+          
+          <div class="privacy-item" id="priv-local">
+            <div class="privacy-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+            </div>
+            <div>
+              <h3>100% Offline Database</h3>
+              <p>Everything is saved within secure local storage. If there is no internet, the app works fully without any delay or sync errors.</p>
+            </div>
+          </div>
+
+          <div class="privacy-item" id="priv-backup">
+            <div class="privacy-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+            </div>
+            <div>
+              <h3>Export / Import Backups</h3>
+              <p>Export your full database to an encrypted file backup to move it to another phone or save it on your computer easily.</p>
+            </div>
+          </div>
+
+          <div class="privacy-item" id="priv-device">
+            <div class="privacy-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
+            </div>
+            <div>
+              <h3>Single Device Activation</h3>
+              <p>Your license key ties securely to your specific device, eliminating recurring monthly subscription fees.</p>
+            </div>
+          </div>
+          
+        </div>
+      </div>
+      
+      <div class="privacy-graphic-column" id="privacy-graphic-col">
+        <div class="privacy-shield-container">
+          <div class="privacy-shield">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+          </div>
+          <!-- Orbit elements -->
+          <div class="privacy-orbit-item orbit-db">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"></path></svg>
+          </div>
+          <div class="privacy-orbit-item orbit-lock">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Licensing & Pricing Section -->
+  <section class="section-padding licensing" id="licensing">
+    <div class="container">
+      <div class="section-header">
+        <span class="badge" id="licensing-badge">Licensing Terms</span>
+        <h2>Flexible Access Options</h2>
+        <p id="licensing-subtitle">Download the trial version to test features, or unlock complete limits with a lifetime device license.</p>
+      </div>
+      
+      <div class="licensing-grid" id="licensing-cards-container">
+        
+        <!-- Trial Card -->
+        <div class="price-card" id="pricing-card-free">
+          <h3>Free Evaluation</h3>
+          <p>Get a feel for the ledger before committing. Download on Expo Go to start tracking.</p>
+          <div class="price">₹0<span>/ forever</span></div>
+          
+          <ul class="price-features-list">
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              1 Project limit
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              5 Unit bookings limit
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              Standard expense logger
+            </li>
+            <li class="disabled">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              Unlimited projects
+            </li>
+            <li class="disabled">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              Database backup & restoration
+            </li>
+          </ul>
+          
+          <a href="#demo" class="btn btn-secondary" id="free-card-cta">Explore Sandbox Demo</a>
+        </div>
+
+        <!-- Pro Card -->
+        <div class="price-card featured" id="pricing-card-pro">
+          <h3>Pro Device License</h3>
+          <p>Unlocks full limit removal. Lifetime activation tied directly to your mobile phone.</p>
+          <div class="price">Contact<span>/ lifetime key</span></div>
+          
+          <ul class="price-features-list">
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              Unlimited Projects
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              Unlimited Units, Bookings & Customers
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              Database Export & Import (Backups)
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              Offline Sync & Share features
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              Direct contact support
+            </li>
+          </ul>
+          
+          <a href="tel:+919904643000" class="btn btn-primary" id="pro-card-cta">Get Activation Key</a>
+        </div>
+        
+      </div>
+      
+      <!-- Contact widget -->
+      <div class="contact-widget" id="licensing-contact-widget">
+        <h3>Need to purchase or activate?</h3>
+        <p>Contact our support hotline directly. We'll generate an offline license key matching your device's unique key instantly.</p>
+        <div class="contact-buttons">
+          <a href="tel:+919904643000" class="btn btn-secondary" id="contact-btn-call">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+            Call Support (+91 99046 43000)
+          </a>
+          <a href="https://wa.me/919904643000?text=Hello%20Builder%20Diary%20Support,%20I%20would%20like%20to%20buy%20an%20activation%20license%20key." target="_blank" class="btn btn-whatsapp" id="contact-btn-whatsapp">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M17.472 14.382c-.022-.079-.085-.127-.26-.213-.174-.087-1.033-.51-1.192-.568-.159-.057-.274-.087-.39.088-.117.175-.453.568-.555.684-.102.116-.205.13-.379.043-.174-.087-.736-.272-1.402-.867-.518-.462-.867-1.033-.969-1.206-.102-.174-.01-.268.076-.354.078-.078.174-.204.26-.306.088-.103.117-.174.175-.293.058-.118.03-.219-.015-.306-.044-.088-.39-.938-.533-1.282-.14-.337-.281-.291-.385-.296-.102-.005-.22-.006-.337-.006a.65.65 0 0 0-.466.216c-.16.176-.613.6-.613 1.464 0 .864.628 1.7.716 1.817.088.118 1.235 1.887 2.993 2.646.418.18.744.288.998.37.42.133.801.114 1.102.07.336-.05 1.033-.421 1.178-.827.145-.406.145-.755.102-.827zm-5.424-9.351a7.868 7.868 0 0 0-6.945 11.77L4 20l3.298-.865a7.847 7.847 0 0 0 3.75.952c4.34 0 7.87-3.53 7.87-7.87 0-2.1-.82-4.075-2.3-5.565-1.48-1.48-3.456-2.3-5.57-2.3zm0-1.12c2.477 0 4.805.965 6.556 2.716 1.75 1.75 2.716 4.078 2.716 6.556 0 5.107-4.148 9.256-9.256 9.256a9.2 9.2 0 0 1-4.733-1.295L2 22l3.415-3.328a9.2 9.2 0 0 1-1.168-4.47C4.247 9.1 8.396 4.95 12.048 4.95z"></path></svg>
+            Message on WhatsApp
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer id="footer-area">
+    <div class="container footer-grid">
+      <div class="footer-brand" id="footer-brand-section">
+        <h3>Builder Diary</h3>
+        <p>Offline-first, premium accounting register and ledger designed specifically for modern property builders and developers.</p>
+        <p style="font-size: 12px; color: var(--neutral-500);">A secure solution for personal tracking. All rights reserved.</p>
+      </div>
+      
+      <div class="footer-links" id="footer-links-product">
+        <h4>Product</h4>
+        <ul>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#demo">Live Demo</a></li>
+          <li><a href="#privacy">Privacy Policy</a></li>
+          <li><a href="#licensing">Licensing Pricing</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-links" id="footer-links-support">
+        <h4>Support & Contact</h4>
+        <ul>
+          <li><a href="tel:+919904643000">Call: +91 99046 43000</a></li>
+          <li><a href="https://wa.me/919904643000" target="_blank">WhatsApp Support</a></li>
+          <li><p style="font-size: 14px; margin: 0; color: var(--neutral-400);">Gujarat, India</p></li>
+        </ul>
+      </div>
+    </div>
+    
+    <div class="container footer-bottom">
+      <p id="copyright-text">&copy; 2026 Builder Diary. Created for localized construction bookkeeping.</p>
+      <p style="color: var(--neutral-500); font-size: 12px;">Local SQLite Database &bull; Secured with SHA-256 PIN</p>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="app.js"></script>
+</body>
+</html>
